@@ -45,60 +45,53 @@ def foot(f, pos, i, cap):
     x, g, ch = pos[i]; pts = [p for c in contours(f, ch) for p in c['pts'] if p[1] < cap * .12]
     return x + max(p[0] for p in pts), 0
 
-# ------------------------------------------------------------------ 第9案：専用レタリングの案
+# ------------------------------------------------------------------ 第10案：依頼主がよいと言った参考（Pentagram「serif」・ROYCE・Clinica Ramita・Miles Davis・chavín）のやり方で
+import json
+A='assets/fonts/art/'
 def weights(f, cap):
-    """土台の書体の太い線（I の幅）と細い線（T の横棒の厚み）"""
     from catlogo8 import scan
     s = scan(f, 'I', cap * .5); tk = s[-1] - s[0]
     ys = sorted(set(round(p[1]) for c in contours(f, 'T') for p in c['pts'] if p[1] > cap * .7))
     th = max(cap * .02, (ys[-1] - ys[-2]) if len(ys) > 1 else cap * .04)
     return tk, th
-
-def swell(tk, th, peak=.8):
-    """払いの太さ：細く始まり、ふくらんで、細く終わる"""
-    return lambda s: th + (tk * peak - th) * (max(0, math.sin(math.pi * min(1, s * 1.25))) ** 1.3 if s < .8 else 0)
-
-def tail_from(f, pos, i, x1, cap, tk, th, depth=.46, lift=.1, peak=.8):
-    """i 番目の字（K・R）の足先から、x1 まで下をくぐって、先が上へ巻く払い（猫のしっぽ）"""
-    x0, y0 = foot(f, pos, i, cap)
-    a = (x0 - tk * .5, y0 + cap * .02); m = (x1 - cap * .15, -cap * depth * .48); e = (x1 - cap * .02, cap * lift)
-    segs = [(a, (x0 + cap * .5, -cap * depth * .92), (x1 - cap * 1.0, -cap * depth * 1.08), m),
-            (m, (x1 + cap * .1, -cap * depth * .3), (x1 + cap * .14, cap * (lift - .06)), e)]
-    return stroke(segs, swell(tk, th, peak), ball=th * 1.9)
-
-def roof(pos, cap, th, i0, i1, over=.3, curl=.2):
-    """T の横棒を左右へ伸ばした屋根。右の先は下へ巻いて玉で止まる"""
-    xa = pos[i0][0] + pos[i0][1]['b'][0] - cap * .05; xb = pos[i1][0] + pos[i1][1]['b'][2] + cap * over; y = cap - th / 2
-    segs = [((xa, y), (xa + cap * .5, y), (xb - cap * .6, y), (xb - cap * .25, y)), ((xb - cap * .25, y), (xb - cap * .05, y), (xb, y - cap * curl * .4), (xb - cap * .03, y - cap * curl))]
-    return stroke(segs, lambda s: th, ball=th * 1.9)
-
-def build():
-    from catlogo8 import notch
-    A = 'assets/fonts/art/'
-    abril = Face(A + 'abril-fatface-latin-400-normal.woff2'); play = Face(A + 'playfair-display-latin-900-normal.woff2'); yes = Face(A + 'yeseva-one-latin-400-normal.woff2'); rozha = Face(A + 'rozha-one-latin-400-normal.woff2')
-    T = 'AKARI ITO'
-    def make(f, ls, sp, fn, **kw):
-        def go(uid):
-            pos, w = layout(f, T, ls, sp); cap = f.g('I')['b'][3]; tk, th = weights(f, cap)
-            extra, cuts, box = fn(f, pos, w, cap, tk, th)
-            defs = ''; g = glyphs(pos)
-            if cuts:
-                defs = f'<mask id="{uid}" maskUnits="userSpaceOnUse" x="-5000" y="-5000" width="30000" height="10000"><rect x="-5000" y="-5000" width="30000" height="10000" fill="#fff"/>{"".join(cuts)}</mask>'
-                g = f'<g mask="url(#{uid})">{g}</g>'
-            return svg(g + extra, w, cap, defs=defs, **box)
-        return go
-    def m1(f, pos, w, cap, tk, th): return tail_from(f, pos, 3, w + cap * .08, cap, tk, th), None, dict(right=.3)
-    def m2(f, pos, w, cap, tk, th): return tail_from(f, pos, 1, pos[4][0] + pos[4][1]['b'][2] + cap * .12, cap, tk, th, depth=.42), None, {}
-    def m3(f, pos, w, cap, tk, th): return roof(pos, cap, th, 6, 8), None, dict(right=.45, down=.12)
-    def m4(f, pos, w, cap, tk, th): return tail_from(f, pos, 3, w + cap * .08, cap, tk, th), notch(f, 7, 'r', 1.5, .2, .12)(pos, cap), dict(right=.3)
-    def m5(f, pos, w, cap, tk, th): return tail_from(f, pos, 3, w + cap * .08, cap, tk, th, peak=.6) + roof(pos, cap, th, 6, 8, over=.22, curl=.16), None, dict(right=.4)
-    def m6(f, pos, w, cap, tk, th): return tail_from(f, pos, 1, w + cap * .08, cap, tk, th, depth=.52, peak=.7), None, dict(right=.3, down=.62)
-    return [('M1', 'R の足が、しっぽの払いに', 'R の足を長く伸ばして、ITO の下をくぐらせ、先を玉で巻き上げる。猫は描かず、しっぽだけ。', make(abril, 30, 300, m1)),
-            ('M2', 'K の足が払いに', 'K の足が AKARI の下をくぐる、短い払い。', make(abril, 30, 300, m2)),
-            ('M3', 'T の横棒が屋根に', 'T の横棒を左右へ伸ばして I と O にかけ、右の先を巻いて玉で止める。音符のような止め。', make(abril, 30, 300, m3)),
-            ('M4', 'しっぽ（R の払い）＋ 顔（T の切れ込み）', 'M1 の払いに、T の切れ込みの猫の横顔を合わせた。顔としっぽが離れた所にあり、ITO の後ろに体が隠れている見立て。', make(abril, 30, 300, m4)),
-            ('M5', '払い＋屋根', 'R の払いと T の屋根の両方。上下の線で ITO を囲む。', make(play, 26, 300, m5)),
-            ('M6', 'K から名前全体をくぐる長い払い', 'K の足から、名前の終わりまで一本でくぐる長い払い。', make(yes, 30, 300, m6))]
+abril=Face(A+'abril-fatface-latin-400-normal.woff2');pit=Face(A+'playfair-display-latin-900-italic.woff2');bod=Face('assets/fonts/bodoni-moda-400-latin.woff2');bit=Face('assets/fonts/bodoni-moda-400-italic-latin.woff2')
+CATS=json.load(open('assets/logo/cats-pd.json'))
+def n1(f=abril,ls=24,sp=560):
+    # ROYCE 式：細い線が字から字へ渡る。R の足 → I の下をくぐる → 語の間を上がって T の横棒につながる。T の横棒の右は短く巻いて玉で止まる
+    pos,w=layout(f,'AKARI ITO',ls,sp);cap=f.g('I')['b'][3];tk,th=weights(f,cap)
+    x0,_=foot(f,pos,3,cap);xI=pos[4][0]+pos[4][1]['b'][2];xT=pos[7][0]+pos[7][1]['b'][0];yb=cap-th/2
+    a=(x0-tk*.3,cap*.03);low=(xI+cap*.05,-cap*.2)
+    segs=[(a,(x0+cap*.2,-cap*.22),(xI-cap*.25,-cap*.3),low),(low,(xI+cap*.45,-cap*.05),(xT-cap*.75,yb),(xT+cap*.05,yb))]
+    hair=lambda s: th*(1+1.4*max(0,math.sin(math.pi*min(1,s*2.4)))**2 if s<.42 else 1)
+    xb=pos[7][0]+pos[7][1]['b'][2];xe=pos[8][0]+pos[8][1]['b'][2]+cap*.28
+    segs2=[((xb-cap*.05,yb),(xb+cap*.5,yb),(xe-cap*.3,yb),(xe-cap*.12,yb)),((xe-cap*.12,yb),(xe+cap*.02,yb),(xe+cap*.04,yb-cap*.1),(xe-cap*.02,yb-cap*.18))]
+    return svg(glyphs(pos)+stroke(segs,hair)+stroke(segs2,lambda s:th,ball=th*2),w,cap,right=.42,down=.42)
+def n2(f=pit,ls=6,sp=260):
+    # serif 式：斜体の小文字。k の足が大きくふくらむ払い、i の点を大きな玉に
+    pos,w=layout(f,'akari ito',ls,sp);cap=f.g('k')['b'][3];xh=f.g('x')['b'][3];from lettering import weights
+    tk=xh*.3;th=xh*.035
+    x0,_=foot(f,pos,1,xh);x1=pos[4][0]+pos[4][1]['b'][2]+xh*.3
+    segs=[((x0-tk*.2,xh*.02),(x0+xh*.5,-xh*.55),(x1-xh*1.2,-xh*.75),(x1-xh*.2,-xh*.3)),((x1-xh*.2,-xh*.3),(x1+xh*.15,-xh*.12),(x1+xh*.2,xh*.15),(x1+xh*.02,xh*.22))]
+    wd=lambda s: th+(tk*1.15-th)*(max(0,math.sin(math.pi*min(1,s*1.6)))**1.6 if s<.62 else 0)
+    return svg(glyphs(pos)+stroke(segs,wd,ball=th*2.4),w,cap,up=1.2,down=.75,right=.2)
+def n3(f=bod,ls=150,sp=420):
+    # Ramita 式：細い大文字。ITO の I を、細い線で描いた猫に置き換える（猫は字より少し高い）
+    pos,w=layout(f,'AKARI ITO',ls,sp);cap=f.g('I')['b'][3];tk,th=weights(f,cap)
+    x,g,_=pos[6];c=CATS['sit'];h=cap*1.22;k=h/c['h'];cw=c['w']*k;cx=x+(g['b'][0]+g['b'][2])/2
+    cat=f'<path transform="translate({cx-cw/2:.1f},{-h:.1f}) scale({k:.4f})" d="{c["d"]}" fill="none" stroke="currentColor" stroke-width="{th/k*1.1:.1f}" stroke-linejoin="round"/>'
+    return svg(glyphs(pos,skip=(6,))+cat,w,cap,up=1.4,down=.15)
+def n4(f=abril):
+    # Miles Davis 式：2行、字を詰めて重ねる。ITO は AKARI と同じ幅まで大きく
+    cap=f.g('I')['b'][3];p1,w1=layout(f,'AKARI',-34,0);p2,w2=layout(f,'ITO',-30,0);k=w1/w2
+    top=glyphs(p1);bot=f'<g transform="translate(0,{cap*k*1.0+cap*.06:.1f}) scale({k:.4f})">{glyphs(p2)}</g>'
+    H=cap+cap*k+cap*.06
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-cap*.08:.0f} {-cap*1.08:.0f} {w1+cap*.16:.0f} {H+cap*.2:.0f}" role="img" aria-label="AKARI ITO"><g fill="currentColor">{top}{bot}</g></svg>'
+def n5(f=bit,ls=110,sp=380):
+    # chavín 式：斜体の小文字を広く空けて並べる。最初の a に入りの線、最後の o から出る払い
+    pos,w=layout(f,'akari ito',ls,sp);cap=f.g('k')['b'][3];xh=f.g('x')['b'][3];th=xh*.04
+    xo=pos[8][0]+pos[8][1]['b'][2]
+    segs=[((xo-xh*.1,xh*.75),(xo+xh*.5,xh*1.0),(xo+xh*1.1,xh*.6),(xo+xh*.9,xh*.25)),((xo+xh*.9,xh*.25),(xo+xh*.8,xh*.05),(xo+xh*.55,xh*.02),(xo+xh*.5,xh*.2))]
+    return svg(glyphs(pos)+stroke(segs,lambda s:th,ball=th*2.2),w,cap,up=1.2,down=.4,right=.9)
 
 PAGE = '''<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
@@ -110,20 +103,25 @@ main{{max-width:1080px;margin:0 auto;padding:32px 16px 80px}}h1{{font-size:26px;
 .grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}}
 .card{{background:#fff;border:1px solid var(--line);padding:16px;display:grid;gap:12px;align-content:start}}
 .card header{{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline}}.card b{{font-size:20px}}.card h2{{font-size:16px;margin:0}}.card p{{grid-column:1/-1;margin:4px 0 0;font-size:13px;color:var(--mute)}}
-.big{{padding:8px 4px}}.big svg{{display:block;width:100%;height:auto}}
+.big{{padding:8px 4px}}.big svg{{display:block;width:100%;height:auto;max-height:300px}}
 .row{{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
-.small,.dark{{display:flex;align-items:center;justify-content:center;padding:12px;min-height:72px;border:1px solid var(--line)}}
-.small svg,.dark svg{{display:block;height:40px;width:auto;max-width:100%}}.dark{{background:#111;color:#f3eee3;border-color:#111}}
+.small,.dark{{display:flex;align-items:center;justify-content:center;padding:12px;min-height:80px;border:1px solid var(--line)}}
+.small svg,.dark svg{{display:block;height:48px;width:auto;max-width:100%}}.dark{{background:#111;color:#f3eee3;border-color:#111}}
 .src{{margin-top:32px;font-size:12px;color:var(--mute)}}
 </style></head><body><main>
-<h1>AKARI ITO 専用レタリング案（第9案）</h1>
-<p class="lead">既製の書体をそのまま使うのをやめ、字の一部を作り変えました。土台はディドン（雑誌の題字の書体）で、そこに<strong>この名前だけの線</strong>を足しています：長く伸ばした足の払い、横棒の屋根、玉の止め。払いの太さは、土台の太い線・細い線に合わせてあります。<!--{stamp}--></p>
+<h1>AKARI ITO 専用レタリング案（第10案）</h1>
+<p class="lead">「对对对」と言ってもらった参考のやり方で、5つの方向を作りました。番号の横が、手本にした作品です。<!--{stamp}--></p>
 <div class="grid">{cards}</div>
-<p class="src">払い・屋根・玉の止めは、このロゴのために設計した線です。土台の字：Abril Fatface・Playfair Display・Yeseva One（SIL OFL）。M4 の猫の横顔はパブリックドメインの影絵から。前の案：<a href="logo-8.html">第8案（H1〜H10）</a>・<a href="logo-7.html">第7案（G1〜G5）</a>。書体の見本：<a href="fonts.html">28種</a>。</p>
+<p class="src">足した線（細い線の渡り・払い・玉の止め）は、このロゴのために設計したもの。P3 の猫はパブリックドメインの影絵の輪郭を細い線でなぞったもの。土台の字：Abril Fatface・Playfair Display・Bodoni Moda（SIL OFL）。前の案：<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
 </main></body></html>'''
 
 if __name__ == '__main__':
     import time
-    stamp = 'v9-' + time.strftime('%H%M%S')
-    cards = ''.join(f'<section class="card"><header><b>{i}</b><h2>{n}</h2><p>{d}</p></header><div class="big">{fn(i.lower() + "a")}</div><div class="row"><div class="small">{fn(i.lower() + "b")}</div><div class="dark">{fn(i.lower() + "c")}</div></div></section>' for i, n, d, fn in build())
+    L = [('P1', '細い線が字から字へ渡る', '手本：ROYCE。R の足から細い線が I の下をくぐり、語の間を上がって T の横棒につながる。', n1),
+         ('P2', '斜体と、大きくふくらむ払い', '手本：Pentagram「serif」。小文字の斜体。k の足が大きくふくらんで ari の下をくぐる。', n2),
+         ('P3', '字のひとつが、細い線の猫に', '手本：Clinica Ramita（I が花）。ITO の I の位置に、細い線だけで描いた座る猫。字より少し高い。', n3),
+         ('P4', '2行に重ねて、詰める', '手本：Miles Davis。字を重なるほど詰め、ITO を AKARI と同じ幅まで大きく。', n4),
+         ('P5', '広く空けた斜体と、出の払い', '手本：chavín。小文字の斜体を広く空けて並べ、最後の o から細い払いが出て玉で止まる。', n5)]
+    stamp = 'v10-' + time.strftime('%H%M%S')
+    cards = ''.join(f'<section class="card"><header><b>{i}</b><h2>{n}</h2><p>{d}</p></header><div class="big">{fn()}</div><div class="row"><div class="small">{fn()}</div><div class="dark">{fn()}</div></div></section>' for i, n, d, fn in L)
     open('logo.html', 'w').write(PAGE.format(cards=cards, stamp=stamp)); print(stamp)
