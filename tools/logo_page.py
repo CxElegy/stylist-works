@@ -6,8 +6,7 @@ import lettering_rea as Q, lettering_lc as LC, lettering_more as M
 G = [('A', '小文字・斜体を1本の線でつなぐ', '手本：Pentagram「serif」・chavín', [
         ('A1', '細く、広く空ける', lambda: LC.word(400, 70, 420)),
         ('A2', '細く、詰める', lambda: LC.word(400, -30, 240)),
-        ('A3', '太く、詰める', lambda: LC.word(600, -36, 250, body=False)),
-        ('A4', '横棒なし', lambda: LC.word(400, 70, 420, bar=False))]),
+        ('A3', '太く、詰める', lambda: LC.word(600, -36, 250, body=False))]),
      ('B', '大文字・字の一部が次の字になる', '手本：ROYCE・Miles Davis', [
         ('B1', '1行', Q.q1), ('B2', '2行', Q.q3)]),
      ('C', 'ステンシル（細い線を消して太い所だけ残す）', '手本：Meredith Liberty', [
@@ -66,6 +65,26 @@ G += [('G', '猫：尾がそのまま下線になる', '語の終わりに座っ
         ('O1', '太い', X.drawn),
         ('O2', '細い', lambda: X.drawn(TK=70, TH=10))])]
 
+G += [('P', '猫：左を向いて座り、尾が右へ伸びる', '猫が語の頭に。または I が猫で、尾が TO の下線になる', [
+        ('P1', '銅版の筆記体', lambda: X.cat_word_l(X.F('pinyon-script'), 'Akari Ito', hk=.95)),
+        ('P2', '小文字の斜体', lambda: X.cat_word_l(LC.face(400), 'akari ito', ls=10, sp=300)),
+        ('P3', 'I が猫、尾が TO の下線（太い大文字）', lambda: X.cat_letter_tail(X.F('gloock'), 'AKARI ITO', 6, ls=20, sp=330)),
+        ('P4', 'I が猫、尾が TO の下線（細い大文字）', lambda: X.cat_letter_tail(X.F('bodoni-moda', 500), 'AKARI ITO', 6, ls=220, sp=800)),
+        ('P5', '太い大文字＋猫（右向き）', lambda: X.cat_word(X.F('abril-fatface'), 'AKARI ITO', ls=20, sp=300, hk=1.1, dropk=.16))]),
+     ('Q', '筆記体の名前＋小さな大文字', 'Akari を大きく筆記体で、ITO を小さく広く', [
+        ('Q1', '銅版＋右下', lambda: X.lockup()),
+        ('Q2', '太い筆＋中央', lambda: X.lockup(('mr-dafoe', 400), k=.26, side='center')),
+        ('Q3', '一本線＋右下', lambda: X.lockup(('sacramento', 400), k=.26)),
+        ('Q4', '流れる筆記体＋中央', lambda: X.lockup(('great-vibes', 400), side='center'))]),
+     ('R', '頭文字の印（AI）＋名前', '丸の中に A と I。下に小さく名前', [
+        ('R1', '大文字', lambda: X.monogram('caps')),
+        ('R2', '小文字の斜体', lambda: X.monogram('lc')),
+        ('R3', 'I が猫', lambda: X.monogram('cat'))]),
+     ('S', '飾りの輪（大きく）', '手本：Thud・Fly on the Wall', [
+        ('S1', '輪3つ＋巻き', lambda: X.flourish2('pinyon-script')),
+        ('S2', '流れる筆記体', lambda: X.flourish2('great-vibes')),
+        ('S3', '細い線', lambda: X.flourish2('herr-von-muellerhoff', th=8, tk=30))])]
+
 TODO = ['G・H の猫は影絵をそのまま使っている。方向が決まったら、その字の線に合わせて猫を描き直す',
         'D〜G・K〜M は土台の筆記体の形がほぼそのまま（足したのは下線・尾・輪）。選ばれたら字そのものを描き直す',
         'O（全部自分で描いた字）はまだ粗い：足の太さの移り変わり、字の間、O の形']
@@ -84,8 +103,8 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 .card figcaption{margin-top:6px;font-size:12px;color:var(--mute)}.card figcaption b{color:var(--ink);font-size:14px;margin-right:6px}
 .todo{margin:8px 0 0;padding-left:1.3em;font-size:13px}.src{margin-top:28px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
-<h1>AKARI ITO ロゴ案（第14案・方向ごと）</h1>
-<p class="lead">15の方向、NUM案。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
+<h1>AKARI ITO ロゴ案（第15案・方向ごと）</h1>
+<p class="lead">19の方向、NUM案。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
 BODY
 <h2>まだ足りないところ</h2><ul class="todo">TODO</ul>
 <p class="src">D・E・F は土台の筆記体に、このロゴ用に設計した下線・尾・横棒を足したもの。C は土台の字から細い線を消して作り直したもの。土台の書体（すべて SIL OFL）：Playfair Display・Gloock・Bodoni Moda・Abril Fatface・Italiana・Sacramento・Petit Formal Script・Pinyon Script・Herr Von Muellerhoff・Monsieur La Doulaise・Great Vibes・Mr Dafoe・Playball・Pacifico・Oleo Script・Lily Script One。猫の体：パブリックドメインの影絵。前の案：<a href="logo-13.html">第13案</a>・<a href="logo-12.html">第12案</a>・<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
@@ -98,6 +117,6 @@ if __name__ == '__main__':
         for i, d, fn in items:
             body += f'<figure class="card">{fn()}<figcaption><b>{i}</b>{d}</figcaption></figure>'; n += 1
         body += '</div>'
-    stamp = 'v14-' + time.strftime('%H%M%S')
+    stamp = 'v15-' + time.strftime('%H%M%S')
     open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
     print(stamp, n)

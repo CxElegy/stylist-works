@@ -244,3 +244,65 @@ def drawn(TK=120, TH=14, H=700, gapw=260):
     o += '<path fill-rule="evenodd" d="M' + 'L'.join(f'{px:.1f},{-py:.1f}' for px, py in outer) + 'ZM' + 'L'.join(f'{px:.1f},{-py:.1f}' for px, py in inner) + 'Z"/>'
     o += R(xt - 130, H - TH, cx, H)
     return SVG(o, [0, -8, cx + rx, H + 8], label='AKARI ITO')
+
+# ---------------------------------------------------------------- 第15案の追加
+def cat_m(x, base, h, name='sit'):
+    """左右を返した猫（左向き）"""
+    c = CATS[name]; cut = .842 if name == 'sit' else .86; k = h / (c['h'] * cut); _id[0] += 1; i = f'c{_id[0]}'; cw = c['w'] * k
+    clip = f'<clipPath id="{i}"><rect x="0" y="0" width="{c["w"]}" height="{c["h"] * cut:.0f}"/></clipPath>'
+    return f'{clip}<g transform="translate({x + cw:.1f},{-base - h:.1f}) scale({-k:.4f},{k:.4f})" clip-path="url(#{i})"><path d="{c["d"]}"/></g>', cw
+
+def tail_right(x_cat_right, x_end, base, h, t0, drop):
+    """左向きの猫の腰（右側）から出て、右へ伸びる尾。左右を返した世界で cat_tail を作って戻す"""
+    tl, tb = cat_tail([-x_end, 0, 0, 0], -x_cat_right, base, h, t0, drop)
+    return f'<g transform="scale(-1,1)">{tl}</g>', [x_cat_right, tb[1], -tb[0], base]
+
+def cat_word_l(f, text, ls=0, sp=None, hk=1.0, t0k=.085, dropk=.2, gap=.12):
+    """猫が語の頭に座って語のほうを… ではなく左を向き、尾が語の下を右へ伸びる"""
+    g, box, pos, W = run(f, text, ls, sp); asc = box[3]; h = asc * hk
+    c0, cw = cat_m(0, 0, h); x = box[0] - asc * gap - cw; cg, cw = cat_m(x, 0, h)
+    tl, tb = tail_right(x + cw, box[2], 0, h, h * t0k, max(-box[1], 0) + asc * dropk)
+    return SVG(g + cg + tl, U(U(box, tb), [x, 0, x + cw, h]))
+
+def cat_letter_tail(f, text, idx, ls=0, sp=None, hk=1.12, t0k=.07, dropk=.16):
+    """I が左向きの猫。尾は残りの字（TO）の下を右へ伸びて下線になる"""
+    pos, W = layout(f, text, ls, sp if sp is not None else f.g('i')['adv'])
+    p = pos[idx]; b = p[1]['b']; h = b[3] * hk; g = ''; box = [1e9, 0, -1e9, h]; _, cw = cat_m(0, 0, h); shift = cw - (b[2] - b[0]); xc = 0
+    for i, q in enumerate(pos):
+        if not q: continue
+        x = q[0] + (shift if i > idx else 0)
+        if i == idx: cg, cw = cat_m(x + b[0], 0, h); g += cg; xc = x + b[0]; box = U(box, [xc, 0, xc + cw, h])
+        else: g += f'<path transform="translate({x:.1f},0) scale(1,-1)" d="{q[1]["d"]}"/>'; box = U(box, [x + q[1]['b'][0], q[1]['b'][1], x + q[1]['b'][2], q[1]['b'][3]])
+    tl, tb = tail_right(xc + cw, box[2], 0, h, h * t0k, b[3] * dropk)
+    return SVG(g + tl, U(box, tb))
+
+def lockup(script=('pinyon-script', 400), caps=('bodoni-moda', 500), k=.3, ls=520, side='right'):
+    """筆記体の Akari と、小さく広く空けた大文字の ITO を組む"""
+    f1 = F(*script); g1, b1, _, _ = run(f1, 'Akari'); f2 = F(*caps); em = b1[3]
+    p2, w2 = layout(f2, 'ITO', ls, 0); w2 *= k
+    dx = b1[2] - w2 if side == 'right' else (b1[0] + b1[2]) / 2 - w2 / 2; dy = min(b1[1], 0) - f2.g('I')['b'][3] * k - em * .16
+    g2, b2, _, _ = run(f2, 'ITO', ls, 0, dx=dx, dy=dy, k=k)
+    return SVG(g1 + g2, U(b1, b2))
+
+def monogram(kind='caps'):
+    import lettering_lc as LC
+    f2 = F('bodoni-moda', 500); k2 = .11
+    if kind == 'caps':
+        f = F('gloock'); g, b, _, _ = run(f, 'AI', -70, 0)
+    elif kind == 'cat':
+        f = F('gloock'); a = f.g('A'); h = a['b'][3] * 1.0
+        g = f'<path transform="scale(1,-1)" d="{a["d"]}"/>'; cg, cw = cat(a['adv'] - 40, 0, h * 1.05); g += cg; b = [a['b'][0], 0, a['adv'] - 40 + cw, h * 1.05]
+    else:
+        s = LC.word(600, -10, 0, bar=False, text='ai'); f = LC.face(600); g, b, _, _ = run(f, 'ai', -10, 0)
+    cx = (b[0] + b[2]) / 2; cy = (b[1] + b[3]) / 2; r = max(b[2] - b[0], b[3] - b[1]) * .78
+    ring = f'<circle cx="{cx:.0f}" cy="{-cy:.0f}" r="{r:.0f}" fill="none" stroke="currentColor" stroke-width="10"/>'
+    p2, w2 = layout(f2, 'AKARI ITO', 500, 1500); w2 *= k2
+    g2, b2, _, _ = run(f2, 'AKARI ITO', 500, 1500, dx=cx - w2 / 2, dy=cy - r - 1500 * k2 - r * .22, k=k2)
+    return SVG(g + ring + g2, U([cx - r, cy - r, cx + r, cy + r], b2), label='AKARI ITO')
+
+def flourish2(name, text='Akari Ito', th=10, tk=40, w=400):
+    """輪を大きく3つ。語の前にも巻きを足す"""
+    f = F(name, w); g, box, pos, W = run(f, text); em = f.g('o')['b'][3]
+    y = min(box[1], 0) - em * .1; lp, lb = loops(box[0] - em * .3, box[2] + em * .4, y, em * .62, th, tk, 3, end=1.6)
+    sp, sb = spiral(box[2] + em * .75, y + em * .5, em * .5, th, turns=1.4, a0=-math.pi / 2, sign=1)
+    return SVG(g + lp + sp, U(U(box, lb), sb))
