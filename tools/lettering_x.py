@@ -42,20 +42,24 @@ def cat(x, base, h, name='sit', tail=False):
     clip = f'<clipPath id="{i}"><rect x="0" y="0" width="{c["w"]}" height="{c["h"] * cut:.0f}"/></clipPath>'
     return f'{clip}<g transform="translate({x:.1f},{-base - h:.1f}) scale({k:.4f})" clip-path="url(#{i})"><path d="{c["d"]}"/></g>', c['w'] * k
 
-def cat_tail(text_box, x_cat, base, h, t0, drop, curl=1.0):
-    """猫の腰から出て、語の下を左へ戻る尾（太い → 先が細い、最後に少し巻く）"""
-    x0 = text_box[0]; s = (x_cat + h * .07, base + h * .1); yu = base - drop
-    a = (s, (s[0] - h * .22, s[1] - h * .12), (x_cat - h * .1, yu + h * .02), (x_cat - h * .55, yu))
-    e = (x0 + h * .1, yu + h * .02)
-    b = (a[3], (a[3][0] - (a[3][0] - e[0]) * .5, yu - h * .03), (e[0] + h * .5, yu - h * .08), e)
-    cseg = (e, (e[0] - h * .22 * curl, e[1] + h * .04), (e[0] - h * .3 * curl, e[1] + h * .22 * curl), (e[0] - h * .12 * curl, e[1] + h * .26 * curl))
-    return stroke([a, b, cseg], lambda q: t0 * (1 - q) ** .55 + t0 * .1, n=40), [e[0] - h * .35, yu - t0, x_cat, base]
+def cat_tail(text_box, x_cat, base, h, t0, drop, curl=1.0, length=1.0):
+    """猫の腰から出る尾。長さは本物の猫と同じくらい（体の高さ × length）。基線のすぐ下を左へ流れ、先が少し上がる。
+    （2026-11-29 依頼主：語の下を端から端まで伸ばした尾は「太长了不符合科学…不美观」）"""
+    L = h * length; s = (x_cat + h * .08, base + h * .09); yu = base - t0 * .75
+    m = (x_cat - L * .38, yu)
+    e = (x_cat - L * .92, yu + h * .03)
+    tip = (e[0] - h * .1 * curl, e[1] + h * .17 * curl)
+    a = (s, (s[0] - h * .1, s[1] - h * .09), (m[0] + L * .2, yu), m)
+    b = (m, (m[0] - L * .22, yu), (e[0] + L * .16, e[1] - h * .05), e)
+    c = (e, (e[0] - h * .09 * curl, e[1] + h * .03), (tip[0] - h * .03, tip[1] - h * .09 * curl), tip)
+    wd = lambda q: t0 * (1 - .4 * q)
+    return stroke([a, b, c], wd, n=40, ball=t0 * .3), [tip[0] - t0, yu - t0, x_cat, base + h * .2]
 
-def cat_word(f, text, ls=0, sp=None, hk=1.0, name='sit', t0k=.085, dropk=.2, gap=.12):
+def cat_word(f, text, ls=0, sp=None, hk=1.0, name='sit', t0k=.075, dropk=.2, gap=.1, length=1.0):
     g, box, pos, W = run(f, text, ls, sp); asc = box[3]; h = asc * hk
     base = 0; x = box[2] + asc * gap
     cg, cw = cat(x, base, h, name)
-    tl, tb = cat_tail(box, x, base, h, h * t0k, max(-box[1], 0) + asc * dropk)
+    tl, tb = cat_tail(box, x, base, h, h * t0k, 0, length=length)
     return SVG(g + cg + tl, U(U(box, tb), [x, 0, x + cw, h]))
 
 def cat_letter(f, text, idx, ls=0, sp=None, hk=1.12, name='sit', tail=False, line=0):
@@ -252,9 +256,9 @@ def cat_m(x, base, h, name='sit'):
     clip = f'<clipPath id="{i}"><rect x="0" y="0" width="{c["w"]}" height="{c["h"] * cut:.0f}"/></clipPath>'
     return f'{clip}<g transform="translate({x + cw:.1f},{-base - h:.1f}) scale({-k:.4f},{k:.4f})" clip-path="url(#{i})"><path d="{c["d"]}"/></g>', cw
 
-def tail_right(x_cat_right, x_end, base, h, t0, drop):
+def tail_right(x_cat_right, x_end, base, h, t0, drop, length=1.0):
     """左向きの猫の腰（右側）から出て、右へ伸びる尾。左右を返した世界で cat_tail を作って戻す"""
-    tl, tb = cat_tail([-x_end, 0, 0, 0], -x_cat_right, base, h, t0, drop)
+    tl, tb = cat_tail([-x_end, 0, 0, 0], -x_cat_right, base, h, t0, drop, length=length)
     return f'<g transform="scale(-1,1)">{tl}</g>', [x_cat_right, tb[1], -tb[0], base]
 
 def cat_word_l(f, text, ls=0, sp=None, hk=1.0, t0k=.085, dropk=.2, gap=.12):

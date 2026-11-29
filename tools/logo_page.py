@@ -25,7 +25,7 @@ G = [('A', '小文字・斜体を1本の線でつなぐ', '手本：Pentagram「
         ('F2', 'やや細い筆', lambda: M.script('playball', 'Akari Ito', th=30, tk=110))])]
 
 import lettering_x as X
-G += [('G', '猫：尾がそのまま下線になる', '語の終わりに座った猫。尾が語の下を左へ戻る（猫の尾は自分で描いた線。体はパブリックドメインの影絵）', [
+G += [('G', '猫：語の終わりに座る。尾が最後の字の下へ流れる', '尾は本物の猫と同じくらいの長さ。基線のすぐ下を流れて、先が少し上がる（尾は自分で描いた線。体はパブリックドメインの影絵）', [
         ('G1', '銅版の筆記体', lambda: X.cat_word(X.F('pinyon-script'), 'Akari Ito', hk=.95)),
         ('G2', '太い筆', lambda: X.cat_word(X.F('mr-dafoe'), 'Akari Ito', hk=.95)),
         ('G3', '小文字の斜体', lambda: X.cat_word(LC.face(400), 'akari ito', ls=10, sp=300, hk=1.0)),
@@ -37,10 +37,6 @@ G += [('G', '猫：尾がそのまま下線になる', '語の終わりに座っ
         ('H2', '太い大文字', lambda: X.cat_letter(X.F('gloock'), 'AKARI ITO', 6, ls=20, sp=330)),
         ('H3', '細い線の猫', lambda: X.cat_letter(X.F('italiana'), 'AKARI ITO', 6, ls=120, sp=500, line=14)),
         ('H4', '小文字の斜体', lambda: X.cat_letter(LC.face(600), 'akari ito', 6, ls=10, sp=280, hk=1.0))]),
-     ('I', '大きな玉・ふくらむ太い払い', '手本：serif のポスター版', [
-        ('I1', 'i の点を大きな玉に', X.balls),
-        ('I2', 'k の足が大きくふくらんで下をくぐる', __import__('lettering').n2),
-        ('I3', '輪郭だけ', lambda: X.outline(LC.face(600), 'akari ito', ls=10, sp=260, sw=12))]),
      ('J', '背の高い細身の大文字・字の中の線・影', '手本：Wonsowo・Genco', [
         ('J1', '細身', lambda: X.deco(sx=.62, ls=40, sp=420)),
         ('J2', '細身＋中の線', lambda: X.deco(sx=.62, ls=40, sp=420, inline=40)),
@@ -65,11 +61,11 @@ G += [('G', '猫：尾がそのまま下線になる', '語の終わりに座っ
         ('O1', '太い', X.drawn),
         ('O2', '細い', lambda: X.drawn(TK=70, TH=10))])]
 
-G += [('P', '猫：左を向いて座り、尾が右へ伸びる', '猫が語の頭に。または I が猫で、尾が TO の下線になる', [
+G += [('P', '猫：左を向いて座り、尾が右へ流れる', '猫が語の頭に。または I が猫で、尾が T の下へ流れる', [
         ('P1', '銅版の筆記体', lambda: X.cat_word_l(X.F('pinyon-script'), 'Akari Ito', hk=.95)),
         ('P2', '小文字の斜体', lambda: X.cat_word_l(LC.face(400), 'akari ito', ls=10, sp=300)),
-        ('P3', 'I が猫、尾が TO の下線（太い大文字）', lambda: X.cat_letter_tail(X.F('gloock'), 'AKARI ITO', 6, ls=20, sp=330)),
-        ('P4', 'I が猫、尾が TO の下線（細い大文字）', lambda: X.cat_letter_tail(X.F('bodoni-moda', 500), 'AKARI ITO', 6, ls=220, sp=800)),
+        ('P3', 'I が猫、尾が T の下へ（太い大文字）', lambda: X.cat_letter_tail(X.F('gloock'), 'AKARI ITO', 6, ls=20, sp=330)),
+        ('P4', 'I が猫、尾が T の下へ（細い大文字）', lambda: X.cat_letter_tail(X.F('bodoni-moda', 500), 'AKARI ITO', 6, ls=220, sp=800)),
         ('P5', '太い大文字＋猫（右向き）', lambda: X.cat_word(X.F('abril-fatface'), 'AKARI ITO', ls=20, sp=300, hk=1.1, dropk=.16))]),
      ('Q', '筆記体の名前＋小さな大文字', 'Akari を大きく筆記体で、ITO を小さく広く', [
         ('Q1', '銅版＋右下', lambda: X.lockup()),
@@ -104,7 +100,7 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 .todo{margin:8px 0 0;padding-left:1.3em;font-size:13px}.src{margin-top:28px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
 <h1>AKARI ITO ロゴ案（第15案・方向ごと）</h1>
-<p class="lead">19の方向、NUM案。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
+<p class="lead">18の方向、NUM案。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
 BODY
 <h2>まだ足りないところ</h2><ul class="todo">TODO</ul>
 <p class="src">D・E・F は土台の筆記体に、このロゴ用に設計した下線・尾・横棒を足したもの。C は土台の字から細い線を消して作り直したもの。土台の書体（すべて SIL OFL）：Playfair Display・Gloock・Bodoni Moda・Abril Fatface・Italiana・Sacramento・Petit Formal Script・Pinyon Script・Herr Von Muellerhoff・Monsieur La Doulaise・Great Vibes・Mr Dafoe・Playball・Pacifico・Oleo Script・Lily Script One。猫の体：パブリックドメインの影絵。前の案：<a href="logo-13.html">第13案</a>・<a href="logo-12.html">第12案</a>・<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
