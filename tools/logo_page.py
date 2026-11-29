@@ -25,15 +25,50 @@ G = [('A', '小文字・斜体を1本の線でつなぐ', '手本：Pentagram「
         ('F1', '太い筆', lambda: M.script('mr-dafoe', 'Akari Ito', th=50, tk=130)),
         ('F2', 'やや細い筆', lambda: M.script('playball', 'Akari Ito', th=30, tk=110))])]
 
-TODO = ['猫：まだどの案にも入っていない（方向が決まってから、その字の太さ・線に合わせて入れる）',
-        '字のひとつを絵に置き換える（Clinica Ramita・Amora 式）',
-        '大きな玉の止め・液体のような太い終わり（serif のポスター版）',
-        '背の高い細身の飾り大文字、字の中の飾り線（Wonsowo・Genco）',
-        '何重にも回る飾りの輪（Thud・Fly on the Wall・Bella Figura）',
-        '一本線＋くるっと巻く輪、二重線のふち（Royale Montaine）',
-        '太く丸い手書き（Bylines・Grail Club）',
-        '2行の幅をぴったりそろえる組み方（Miles Davis）',
-        '全部の字の骨格を描き直す（ROYCE は5字すべて。今は土台の書体の形が残っている）']
+import lettering_x as X
+G += [('G', '猫：尾がそのまま下線になる', '語の終わりに座った猫。尾が語の下を左へ戻る（猫の尾は自分で描いた線。体はパブリックドメインの影絵）', [
+        ('G1', '銅版の筆記体', lambda: X.cat_word(X.F('pinyon-script'), 'Akari Ito', hk=.95)),
+        ('G2', '太い筆', lambda: X.cat_word(X.F('mr-dafoe'), 'Akari Ito', hk=.95)),
+        ('G3', '小文字の斜体', lambda: X.cat_word(LC.face(400), 'akari ito', ls=10, sp=300, hk=1.0)),
+        ('G4', '太く丸い手書き', lambda: X.cat_word(X.F('pacifico'), 'Akari Ito', hk=.9)),
+        ('G5', '振り向く猫', lambda: X.cat_word(X.F('great-vibes'), 'Akari Ito', hk=.8, name='look')),
+        ('G6', '大文字', lambda: X.cat_word(X.F('gloock'), 'AKARI ITO', ls=10, sp=330, hk=1.1, dropk=.16))]),
+     ('H', '猫：字のひとつが猫になる', '手本：Clinica Ramita（I が花）・Amora（o が花）。ITO の I を座る猫に', [
+        ('H1', '細い大文字・広く', lambda: X.cat_letter(X.F('bodoni-moda', 500), 'AKARI ITO', 6, ls=260, sp=900)),
+        ('H2', '太い大文字', lambda: X.cat_letter(X.F('gloock'), 'AKARI ITO', 6, ls=20, sp=330)),
+        ('H3', '細い線の猫', lambda: X.cat_letter(X.F('italiana'), 'AKARI ITO', 6, ls=120, sp=500, line=14)),
+        ('H4', '小文字の斜体', lambda: X.cat_letter(LC.face(600), 'akari ito', 6, ls=10, sp=280, hk=1.0))]),
+     ('I', '大きな玉・ふくらむ太い払い', '手本：serif のポスター版', [
+        ('I1', 'i の点を大きな玉に', X.balls),
+        ('I2', 'k の足が大きくふくらんで下をくぐる', __import__('lettering').n2),
+        ('I3', '輪郭だけ', lambda: X.outline(LC.face(600), 'akari ito', ls=10, sp=260, sw=12))]),
+     ('J', '背の高い細身の大文字・字の中の線・影', '手本：Wonsowo・Genco', [
+        ('J1', '細身', lambda: X.deco(sx=.62, ls=40, sp=420)),
+        ('J2', '細身＋中の線', lambda: X.deco(sx=.62, ls=40, sp=420, inline=40)),
+        ('J3', '太い字＋中の線', lambda: X.deco(X.F('abril-fatface'), inline=62, ls=30)),
+        ('J4', '中の線＋影', lambda: X.deco(X.F('gloock'), inline=44, shade=46, ls=70, sp=380))]),
+     ('K', '飾りの輪', '手本：Thud・Fly on the Wall・Bella Figura', [
+        ('K1', '輪ひとつの下線', lambda: X.flourish('pinyon-script')),
+        ('K2', '飾りの多い頭文字＋輪ふたつ', lambda: X.flourish('monsieur-la-doulaise', n_loop=2, rk=.5, th=8, tk=26)),
+        ('K3', '輪ふたつ', lambda: X.flourish('great-vibes', n_loop=2))]),
+     ('L', '一本線＋巻き・二重線', '手本：Royale Montaine', [
+        ('L1', '両端が巻く下線', X.curls),
+        ('L2', '二重線', lambda: X.curls(double=26))]),
+     ('M', '太く丸い手書き', '手本：Bylines・Grail Club', [
+        ('M1', '丸い', lambda: M.script('pacifico', 'Akari Ito', th=60, tk=120)),
+        ('M2', '太い', lambda: M.script('oleo-script', 'Akari Ito', th=40, tk=110, w=700)),
+        ('M3', 'やわらかい', lambda: M.script('lily-script-one', 'Akari Ito', th=50, tk=120)),
+        ('M4', '右上がりに傾ける（Criterion・Roam）', lambda: M.script('mr-dafoe', 'Akari Ito', th=50, tk=130, rot=7))]),
+     ('N', '2行の幅をぴったりそろえる', '手本：Miles Davis。上下で字の大きさを変え、線の太さがそろう太さの書体を選ぶ', [
+        ('N1', '上が小さく太い', lambda: X.locked()),
+        ('N2', '上が細い', lambda: X.locked(('bodoni-moda', 400), ('bodoni-moda', 900), ls1=-20, ls2=-40))]),
+     ('O', '全部自分で描いた字（土台の書体なし）', '太い線・細い線の2つだけ。斜めの太い線はくさび形。K・R の足は基線で折り返して次の字へ。横棒は隣の字まで', [
+        ('O1', '太い', X.drawn),
+        ('O2', '細い', lambda: X.drawn(TK=70, TH=10))])]
+
+TODO = ['G・H の猫は影絵をそのまま使っている。方向が決まったら、その字の線に合わせて猫を描き直す',
+        'D〜G・K〜M は土台の筆記体の形がほぼそのまま（足したのは下線・尾・輪）。選ばれたら字そのものを描き直す',
+        'O（全部自分で描いた字）はまだ粗い：足の太さの移り変わり、字の間、O の形']
 
 PAGE = """<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
@@ -49,11 +84,11 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 .card figcaption{margin-top:6px;font-size:12px;color:var(--mute)}.card figcaption b{color:var(--ink);font-size:14px;margin-right:6px}
 .todo{margin:8px 0 0;padding-left:1.3em;font-size:13px}.src{margin-top:28px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
-<h1>AKARI ITO ロゴ案（第13案・方向ごと）</h1>
-<p class="lead">6つの方向、16案。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
+<h1>AKARI ITO ロゴ案（第14案・方向ごと）</h1>
+<p class="lead">15の方向、NUM案。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
 BODY
-<h2>まだ作っていないもの</h2><ul class="todo">TODO</ul>
-<p class="src">D・E・F は土台の筆記体に、このロゴ用に設計した下線・尾・横棒を足したもの。C は土台の字から細い線を消して作り直したもの。土台の書体（すべて SIL OFL）：Playfair Display Italic・Gloock・Sacramento・Petit Formal Script・Pinyon Script・Herr Von Muellerhoff・Mr Dafoe・Playball。前の案：<a href="logo-12.html">第12案</a>・<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
+<h2>まだ足りないところ</h2><ul class="todo">TODO</ul>
+<p class="src">D・E・F は土台の筆記体に、このロゴ用に設計した下線・尾・横棒を足したもの。C は土台の字から細い線を消して作り直したもの。土台の書体（すべて SIL OFL）：Playfair Display・Gloock・Bodoni Moda・Abril Fatface・Italiana・Sacramento・Petit Formal Script・Pinyon Script・Herr Von Muellerhoff・Monsieur La Doulaise・Great Vibes・Mr Dafoe・Playball・Pacifico・Oleo Script・Lily Script One。猫の体：パブリックドメインの影絵。前の案：<a href="logo-13.html">第13案</a>・<a href="logo-12.html">第12案</a>・<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
 </main></body></html>"""
 
 if __name__ == '__main__':
@@ -63,6 +98,6 @@ if __name__ == '__main__':
         for i, d, fn in items:
             body += f'<figure class="card">{fn()}<figcaption><b>{i}</b>{d}</figcaption></figure>'; n += 1
         body += '</div>'
-    stamp = 'v13-' + time.strftime('%H%M%S')
-    open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
+    stamp = 'v14-' + time.strftime('%H%M%S')
+    open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
     print(stamp, n)

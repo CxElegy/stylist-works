@@ -8,7 +8,7 @@ from catlogo8 import scan
 from lettering import stroke, layout
 
 A = 'assets/fonts/art/'
-def face(n): return Face(f'{A}{n}-latin-400-normal.woff2')
+def face(n, w=400): return Face(f'{A}{n}-latin-{w}-normal.woff2')
 
 def tbar(f, pos, text):
     """t の横棒の左右の端（全体の座標）"""
@@ -18,8 +18,8 @@ def tbar(f, pos, text):
     ly = [p[1] for p in pts if p[0] < l[0] + 40]; ry = [p[1] for p in pts if p[0] > r[0] - 40]
     return (x + l[0], (max(ly) + min(ly)) / 2), (x + r[0], (max(ry) + min(ry)) / 2)
 
-def script(name, text='Akari Ito', th=30, tk=None, sp=1.0, mode='under', left=.9, right=.7, drop=.34, taper=True):
-    f = face(name); em = f.g('o')['b'][3] - f.g('o')['b'][1]         # 小文字の高さを物差しにする
+def script(name, text='Akari Ito', th=30, tk=None, sp=1.0, mode='under', left=.9, right=.7, drop=.34, taper=True, w=400, rot=0):
+    f = face(name, w); em = f.g('o')['b'][3] - f.g('o')['b'][1]         # 小文字の高さを物差しにする
     pos, W = layout(f, text, 0, f.g('i')['adv'] * sp)
     bs = [p[1]['b'] for p in pos if p]; top = max(b[3] for b in bs); bot = min(b[1] for b in bs)
     l, r = tbar(f, pos, text); tk = tk or th
@@ -49,8 +49,9 @@ def script(name, text='Akari Ito', th=30, tk=None, sp=1.0, mode='under', left=.9
         add = stroke(segs, wd, n=40); ymin = min(bot, yu - em * .15); a1 = (W + em * .3, 0); a0 = (pos[0][0], 0)
     gl = ''.join(f'<path transform="translate({p[0]:.1f},0) scale(1,-1)" d="{p[1]["d"]}"/>' for p in pos if p)
     x0 = min(a0[0], pos[0][0] + bs[0][0]) - em * .15; x1 = max(W, a1[0]) + em * .15
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {-top - em * .15:.0f} {x1 - x0:.0f} {top - ymin + em * .3:.0f}" role="img" aria-label="Akari Ito">'
-            f'<g fill="currentColor">{gl}{add}</g></svg>')
+    vw = x1 - x0; vh = top - ymin + em * .3; ex = abs(math.sin(math.radians(rot))) * vw * .5
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {-top - em * .15 - ex:.0f} {vw:.0f} {vh + 2 * ex:.0f}" role="img" aria-label="Akari Ito">'
+            f'<g fill="currentColor" transform="rotate({-rot} {x0 + vw / 2:.0f} {-top + vh / 2:.0f})">{gl}{add}</g></svg>')
 
 INV = True
 def flat(d, n=10):

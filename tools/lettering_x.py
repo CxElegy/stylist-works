@@ -1,0 +1,246 @@
+# 第14案：まだ作っていなかった9項目。猫（尾が下線になる／I の代わり）、玉の止め、細身＋中の線、飾りの輪、二重線、太く丸い手書き、2行の幅そろえ、全部自分で描いた字。
+import sys, math, json
+sys.path.insert(0, 'tools')
+from catlogo import Face
+from catlogo5 import contours
+from catlogo8 import scan
+from lettering import bez, stroke, layout
+import lettering_more as M
+
+A = 'assets/fonts/art/'
+def F(n, w=400, st='normal'): return Face(f'{A}{n}-latin-{w}-{st}.woff2')
+CATS = json.load(open('assets/logo/cats-pd.json'))
+_id = [0]
+
+def P(pts): return '<path d="M' + 'L'.join(f'{x:.1f},{-y:.1f}' for x, y in pts) + 'Z"/>'
+
+def pstroke(pts, wd):
+    """点の列に沿った線。wd(s) は 0..1 の位置での太さ"""
+    m = len(pts); L = []; R = []
+    for i, p in enumerate(pts):
+        a = pts[max(0, i - 1)]; b = pts[min(m - 1, i + 1)]; dx, dy = b[0] - a[0], b[1] - a[1]; d = math.hypot(dx, dy) or 1
+        w = wd(i / (m - 1)) / 2; L.append((p[0] - dy / d * w, p[1] + dx / d * w)); R.append((p[0] + dy / d * w, p[1] - dx / d * w))
+    return P(L + R[::-1])
+
+def run(f, text, ls=0, sp=None, dx=0, dy=0, k=1.0):
+    pos, W = layout(f, text, ls, sp if sp is not None else f.g('i')['adv'])
+    bs = [(p[0] + p[1]['b'][0], p[1]['b'][1], p[0] + p[1]['b'][2], p[1]['b'][3]) for p in pos if p]
+    box = [dx + min(b[0] for b in bs) * k, dy + min(b[1] for b in bs) * k, dx + max(b[2] for b in bs) * k, dy + max(b[3] for b in bs) * k]
+    g = ''.join(f'<path transform="translate({dx + p[0] * k:.1f},{-dy:.1f}) scale({k:.4f},{-k:.4f})" d="{p[1]["d"]}"/>' for p in pos if p)
+    return g, box, pos, W
+
+def SVG(inner, box, pad=40, label='Akari Ito', extra=''):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box[0] - pad:.0f} {-box[3] - pad:.0f} {box[2] - box[0] + 2 * pad:.0f} {box[3] - box[1] + 2 * pad:.0f}" role="img" aria-label="{label}">'
+            f'{extra}<g fill="currentColor">{inner}</g></svg>')
+
+def U(a, b): return [min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])]
+
+# ---------------------------------------------------------------- 猫
+def cat(x, base, h, name='sit', tail=False):
+    """影絵の猫（パブリックドメイン）。tail=False は体の下の尾を切り落とす（尾は自分で描く）。戻り値：SVG、幅"""
+    c = CATS[name]; cut = 1.0 if tail else (.842 if name == 'sit' else .86); k = h / (c['h'] * cut); _id[0] += 1; i = f'c{_id[0]}'
+    clip = f'<clipPath id="{i}"><rect x="0" y="0" width="{c["w"]}" height="{c["h"] * cut:.0f}"/></clipPath>'
+    return f'{clip}<g transform="translate({x:.1f},{-base - h:.1f}) scale({k:.4f})" clip-path="url(#{i})"><path d="{c["d"]}"/></g>', c['w'] * k
+
+def cat_tail(text_box, x_cat, base, h, t0, drop, curl=1.0):
+    """猫の腰から出て、語の下を左へ戻る尾（太い → 先が細い、最後に少し巻く）"""
+    x0 = text_box[0]; s = (x_cat + h * .07, base + h * .1); yu = base - drop
+    a = (s, (s[0] - h * .22, s[1] - h * .12), (x_cat - h * .1, yu + h * .02), (x_cat - h * .55, yu))
+    e = (x0 + h * .1, yu + h * .02)
+    b = (a[3], (a[3][0] - (a[3][0] - e[0]) * .5, yu - h * .03), (e[0] + h * .5, yu - h * .08), e)
+    cseg = (e, (e[0] - h * .22 * curl, e[1] + h * .04), (e[0] - h * .3 * curl, e[1] + h * .22 * curl), (e[0] - h * .12 * curl, e[1] + h * .26 * curl))
+    return stroke([a, b, cseg], lambda q: t0 * (1 - q) ** .55 + t0 * .1, n=40), [e[0] - h * .35, yu - t0, x_cat, base]
+
+def cat_word(f, text, ls=0, sp=None, hk=1.0, name='sit', t0k=.085, dropk=.2, gap=.12):
+    g, box, pos, W = run(f, text, ls, sp); asc = box[3]; h = asc * hk
+    base = 0; x = box[2] + asc * gap
+    cg, cw = cat(x, base, h, name)
+    tl, tb = cat_tail(box, x, base, h, h * t0k, max(-box[1], 0) + asc * dropk)
+    return SVG(g + cg + tl, U(U(box, tb), [x, 0, x + cw, h]))
+
+def cat_letter(f, text, idx, ls=0, sp=None, hk=1.12, name='sit', tail=False, line=0):
+    """idx 番目の字を猫に置き換える（手本：Clinica Ramita の I が花）"""
+    pos, W = layout(f, text, ls, sp if sp is not None else f.g('i')['adv'])
+    p = pos[idx]; b = p[1]['b']; h = b[3] * hk; g = ''; box = [1e9, 0, -1e9, h]; cg, cw = cat(0, 0, h, name, tail)
+    shift = cw - (b[2] - b[0])
+    for i, q in enumerate(pos):
+        if not q: continue
+        x = q[0] + (shift if i > idx else 0)
+        if i == idx:
+            cg, cw = cat(x + b[0], 0, h, name, tail)
+            g += cg if not line else cg.replace('<path d=', f'<path fill="none" stroke="currentColor" stroke-width="{line / (h / (CATS[name]["h"] * (1 if tail else .842))):.1f}" d=')
+            box = U(box, [x + b[0], 0, x + b[0] + cw, h])
+        else:
+            g += f'<path transform="translate({x:.1f},0) scale(1,-1)" d="{q[1]["d"]}"/>'; box = U(box, [x + q[1]['b'][0], q[1]['b'][1], x + q[1]['b'][2], q[1]['b'][3]])
+    return SVG(g, box)
+
+# ---------------------------------------------------------------- 玉の止め
+def balls(w=600, ls=20, sp=300):
+    import lettering_lc as LC
+    f = LC.face(w); xh = f.g('x')['b'][3]; pos, W = layout(f, 'akari ito', ls, sp); g = ''; add = ''
+    for i, p in enumerate(pos):
+        if not p: continue
+        g += f'<path transform="translate({p[0]:.1f},0) scale(1,-1)" d="{p[1]["d"]}"/>'
+        ch = p[2]
+        if ch == 'i':                                       # 点を大きな玉に
+            dot = [q for c in contours(f, 'i') for q in c['pts'] if q[1] > xh * 1.12]
+            cx = sum(q[0] for q in dot) / len(dot); cy = sum(q[1] for q in dot) / len(dot)
+            add += f'<circle cx="{p[0] + cx:.1f}" cy="{-cy - 14:.1f}" r="{xh * .2:.1f}"/>'
+    asc = f.g('k')['b'][3]
+    return SVG(g + add, [-20, -20, W + 40, asc + xh * .12])
+
+# ---------------------------------------------------------------- 削る・足す（輪郭を大きく描いて加工し、なぞり直す）
+def raster(f, text, ls, sp, scale=.5, sx=1.0, pad=70):
+    from PIL import Image, ImageDraw
+    import numpy as np
+    pos, W = layout(f, text, ls, sp); bs = [p[1]['b'] for p in pos if p]; top = max(b[3] for b in bs); bot = min(b[1] for b in bs)
+    w, h = int((W * sx + 2 * pad) * scale), int((top - bot + 2 * pad) * scale); a = np.zeros((h, w), bool)
+    for p in pos:
+        if not p: continue
+        for poly in M.flat(p[1]['d']):
+            im = Image.new('1', (w, h), 0); ImageDraw.Draw(im).polygon([(((p[0] + x) * sx + pad) * scale, (top - y + pad) * scale) for x, y in poly], fill=1)
+            a ^= np.array(im)
+    return a, (W * sx + 2 * pad, top - bot + 2 * pad), scale
+
+def trace(a, size, scale, label='AKARI ITO'):
+    import potrace, numpy as np
+    from scipy import ndimage as ndi
+    a = ndi.gaussian_filter(a.astype(float), .9) > .5; dd = ''
+    for c in potrace.Bitmap(~a).trace(turdsize=12, alphamax=1.1, opttolerance=.4):
+        s = c.start_point; dd += f'M{s.x / scale:.1f},{s.y / scale:.1f}'
+        for sg in c.segments:
+            if sg.is_corner: dd += f'L{sg.c.x / scale:.1f},{sg.c.y / scale:.1f}L{sg.end_point.x / scale:.1f},{sg.end_point.y / scale:.1f}'
+            else: dd += f'C{sg.c1.x / scale:.1f},{sg.c1.y / scale:.1f} {sg.c2.x / scale:.1f},{sg.c2.y / scale:.1f} {sg.end_point.x / scale:.1f},{sg.end_point.y / scale:.1f}'
+        dd += 'Z'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size[0]:.0f} {size[1]:.0f}" role="img" aria-label="{label}"><path fill="currentColor" fill-rule="evenodd" d="{dd}"/></svg>'
+
+def deco(font=None, text='AKARI ITO', ls=30, sp=300, sx=1.0, inline=0, shade=0, gap=7):
+    """inline：太い線の真ん中に白い線を通す。shade：右下へずらした影（字との間にすきま）"""
+    import numpy as np
+    from scipy import ndimage as ndi
+    f = font or F('gloock'); a, size, sc = raster(f, text, ls, sp, sx=sx); out = a.copy()
+    if inline:
+        d = ndi.distance_transform_edt(a); out &= ~(d > inline * sc)
+    if shade:
+        n = int(shade * sc); sh = np.zeros_like(a)
+        for t in range(1, n + 1): sh |= np.roll(np.roll(a, t, 0), t, 1)
+        halo = ndi.distance_transform_edt(~a) <= gap * sc
+        out |= sh & ~halo
+    return trace(out, size, sc)
+
+# ---------------------------------------------------------------- 飾りの輪
+def loops(x0, x1, y, r, th, tk, n_loop=1, end=1.0, start=0.0):
+    """右から左へ戻る下線。途中でくるっと輪を作り、最後は渦に巻く"""
+    pts = []; N = 260; L = x1 - x0
+    def sm(t, a, b): 
+        u = min(1, max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u)
+    for i in range(N + 1):
+        t = i / N; x = x1 - L * t; yy = y + math.sin(t * math.pi) * (-r * .25)
+        for j in range(n_loop):
+            c = (j + 1) / (n_loop + 1); u = sm(t, c - .045, c + .045); rr = r * (1 - .25 * j)
+            x += -rr * math.sin(2 * math.pi * u) * 1.0; yy += -rr * (1 - math.cos(2 * math.pi * u))
+        if end:
+            u = sm(t, .93, 1.0); rr = r * .6 * end * (1 - .45 * u)
+            x += -rr * math.sin(2 * math.pi * u * 1.3); yy += rr * (1 - math.cos(2 * math.pi * u * 1.3))
+        pts.append((x, yy))
+    wd = lambda s: th + (tk - th) * (math.sin(math.pi * s) ** 2) * (.6 + .4 * math.cos(s * math.pi * 6) ** 2)
+    ys = [p[1] for p in pts]; xs = [p[0] for p in pts]
+    return pstroke(pts, wd), [min(xs) - tk, min(ys) - tk, max(xs) + tk, max(ys) + tk]
+
+def spiral(cx, cy, r, th, turns=1.6, a0=0.0, sign=1):
+    pts = [(cx + r * (1 - .55 * t) * math.cos(a0 + sign * 2 * math.pi * turns * t), cy + r * (1 - .55 * t) * math.sin(a0 + sign * 2 * math.pi * turns * t)) for t in [i / 120 for i in range(121)]]
+    return pstroke(pts, lambda s: th), [cx - r - th, cy - r - th, cx + r + th, cy + r + th]
+
+def flourish(name, text='Akari Ito', th=12, tk=44, n_loop=1, rk=.3, w=400):
+    f = F(name, w); g, box, pos, W = run(f, text); em = f.g('o')['b'][3]
+    y = min(box[1], 0) - em * .18; lp, lb = loops(box[0] + em * .3, box[2] + em * .1, y, em * rk, th, tk, n_loop)
+    io = pos[-1]; ob = io[1]['b']; s0 = (io[0] + (ob[0] + ob[2]) / 2 + em * .1, ob[1] + th)
+    e = (box[2] + em * .1, y)
+    link = stroke([(s0, (s0[0] + em * .5, s0[1] - em * .02), (e[0] + em * .45, y + em * .12), e)], lambda s: th, n=30)
+    return SVG(g + lp + link, U(U(box, lb), [0, y, box[2] + em * .5, 0]))
+
+def curls(name='sacramento', text='Akari Ito', th=38, double=0, w=400):
+    """一本線＋両端の巻き（手本：Royale Montaine）。double：字の外にもう一本の線（二重線）"""
+    f = F(name, w); g, box, pos, W = run(f, text); em = f.g('o')['b'][3]
+    y = min(box[1], 0) - em * .3; r = em * .36
+    pts = []; N = 200; x0 = box[0] + em * .2; x1 = box[2] - em * .1
+    for i in range(N + 1):
+        t = i / N; x = x0 + (x1 - x0) * t; yy = y - math.sin(t * math.pi) * em * .06
+        pts.append((x, yy))
+    a = [(x0 - r + r * (1 - .6 * t) * math.cos(-math.pi / 2 + 0 - 2 * math.pi * 1.25 * t) * -1 + 0, y + r - r * .0 + r * (1 - .6 * t) * math.sin(-math.pi / 2 - 2 * math.pi * 1.25 * t) + (0)) for t in [i / 90 for i in range(91)]]
+    a = [(x0 - (p[0] - (x0 - r)) + 0 - r, p[1]) if False else p for p in a]
+    b = [(x1 + r * (1 - .6 * t) * math.sin(2 * math.pi * 1.25 * t), y + r - r * (1 - .6 * t) * math.cos(2 * math.pi * 1.25 * t)) for t in [i / 90 for i in range(91)]]
+    al = [(x0 - r * (1 - .6 * t) * math.sin(2 * math.pi * 1.25 * t), y + r - r * (1 - .6 * t) * math.cos(2 * math.pi * 1.25 * t)) for t in [i / 90 for i in range(91)]]
+    line = pstroke(al[::-1] + pts[1:-1] + b, lambda s: th)
+    inner = g + line; bb = U(box, [x0 - r * 1.3, y - em * .1, x1 + r * 1.3, y + 2 * r])
+    if double:
+        _id[0] += 1
+        inner = (f'<g stroke="currentColor" stroke-width="{double * 2 + th * .9:.0f}" stroke-linejoin="round">{g}{line}</g>'
+                 f'<g fill="#fff" stroke="#fff" stroke-width="{double:.0f}" stroke-linejoin="round">{g}{line}</g>{g}{line}')
+        return SVG(inner, bb, pad=60)
+    return SVG(inner, bb)
+
+def halo(svg_inner, box, w1, w2, pad=60):
+    return SVG(f'<g stroke="currentColor" stroke-width="{w1}" stroke-linejoin="round">{svg_inner}</g><g fill="#fff" stroke="#fff" stroke-width="{w2}" stroke-linejoin="round">{svg_inner}</g>{svg_inner}', box, pad)
+
+def outline(f, text, ls=0, sp=None, sw=14):
+    g, box, pos, W = run(f, text, ls, sp)
+    return SVG(f'<g fill="none" stroke="currentColor" stroke-width="{sw}" stroke-linejoin="round">{g}</g>', box)
+
+def tailed(name, text='Akari Ito', th=40, tk=120, w=400, rot=0, **kw):
+    s = M.script.__wrapped__(name, text, th, tk, w=w, **kw) if hasattr(M.script, '__wrapped__') else None
+    return s
+
+# ---------------------------------------------------------------- 2行の幅をそろえる（Miles Davis）
+def locked(top=('bodoni-moda', 900), bot=('bodoni-moda', 400), ls1=-40, ls2=-30, gap=.07):
+    f1 = F(*top); f2 = F(*bot); cap = f1.g('I')['b'][3]
+    p1, w1 = layout(f1, 'AKARI', ls1, 0); p2, w2 = layout(f2, 'ITO', ls2, 0)
+    l1 = p1[0][1]['b'][0]; r1 = p1[-1][0] + p1[-1][1]['b'][2]; l2 = p2[0][1]['b'][0]; r2 = p2[-1][0] + p2[-1][1]['b'][2]
+    k = (r1 - l1) / (r2 - l2); cap2 = f2.g('I')['b'][3] * k; dy = -(cap2 + cap * gap)
+    g1, b1, _, _ = run(f1, 'AKARI', ls1, 0); g2, b2, _, _ = run(f2, 'ITO', ls2, 0, dx=l1 - l2 * k, dy=dy, k=k)
+    return SVG(g1 + g2, U(b1, b2), label='AKARI ITO')
+
+# ---------------------------------------------------------------- 全部自分で描いた字（土台の書体なし）
+def drawn(TK=120, TH=14, H=700, gapw=260):
+    """字の骨格から自分で組む。決まり：太い線・細い線の2つだけ／斜めの太い線はくさび形／足は下りて細くなり、基線で折り返して次の字の線になる／横棒は隣の字まで届く"""
+    o = ''; R = lambda x0, y0, x1, y1: P([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+    def Aa(x, left=True, w=470, ax=215):
+        s = P([(x + ax, H), (x + ax + TH * 1.3, H), (x + w, 0), (x + w - TK * 1.12, 0)])
+        if left: s += P([(x, 0), (x + TH * 1.15, 0), (x + ax + TH * 1.3, H), (x + ax, H)])
+        return s, w, ax
+    def leg(p0, base_x, to, w0=TK):
+        """p0 から下り、base_x で基線に触れ、to（次の字の細い線の上の端）へ上がる"""
+        b = (base_x, TH * .5)
+        s1 = (p0, (p0[0] + (b[0] - p0[0]) * .45, p0[1] - (p0[1]) * .62), (b[0] - (b[0] - p0[0]) * .28, b[1]), b)
+        d = (to[0] - b[0], to[1] - b[1]); m = math.hypot(*d)
+        s2 = (b, (b[0] + m * .1, b[1]), (to[0] - d[0] * .75, to[1] - d[1] * .75 - m * .02), to)
+        def wd(q):
+            if q < .5:
+                t = q / .5
+                return TH + (w0 - TH) * (min(1, t / .1) ** .7 if t < .62 else (.5 + .5 * math.cos(math.pi * (t - .62) / .38)))
+            return TH
+        return stroke([s1, s2], wd, n=44)
+    x = 0
+    # A
+    a, w, ax = Aa(x); o += a; xa1 = x; o += R(x + ax * .32, 196, x + w + 46, 196 + TH); x += w + 40
+    # K：幹・細い腕・足（→ 次の A の左の線になる）
+    xk = x; o += R(xk, 0, xk + TK, H); o += P([(xk + TK - 4, 300), (xk + TK - 4, 300 + TH * 1.5), (xk + TK + 300, H), (xk + TK + 300 + TH * 1.4, H)])
+    xa2 = xk + TK + 310; ax2 = 215
+    o += leg((xk + TK + 60, 372), xa2 - 26, (xa2 + ax2 + TH * .65, H))
+    a, w, _ = Aa(xa2, left=False); o += a; o += R(xa2 + ax2 * .42, 196, xa2 + w - TK * .75, 196 + TH); x = xa2 + w + 36
+    # R：幹・椀・足（→ I の足もとへ）
+    xr = x; o += R(xr, 0, xr + TK, H)
+    bw = 250; yb = 340
+    bowl = [((xr + TK * .5, H - TH / 2), (xr + TK + bw * .9, H - TH / 2), (xr + TK + bw * .9, yb + TH / 2), (xr + TK * .5, yb + TH / 2))]
+    o += stroke(bowl, lambda q: TH + (TK - TH) * math.sin(math.pi * q) ** 1.6, n=50)
+    xi = xr + TK + bw + 120
+    o += leg((xr + TK + 70, yb + 4), xi - 60, (xi + 2, 150))
+    o += R(xi, 0, xi + TK, H); x = xi + TK + gapw
+    # I T O：横棒が I の頭から O のてっぺんまで
+    xi2 = x; o += R(xi2, 0, xi2 + TK, H); xt = xi2 + TK + 150; o += R(xt, 0, xt + TK, H)
+    rx, ry = 285, H / 2 + 8; cx = xt + TK + 70 + rx; cy = H / 2
+    N = 90; outer = [(cx + rx * math.cos(2 * math.pi * i / N), cy + ry * math.sin(2 * math.pi * i / N)) for i in range(N)]
+    inner = [(cx + (rx - TK) * math.cos(2 * math.pi * i / N), cy + (ry - TH) * math.sin(2 * math.pi * i / N)) for i in range(N)][::-1]
+    o += '<path fill-rule="evenodd" d="M' + 'L'.join(f'{px:.1f},{-py:.1f}' for px, py in outer) + 'ZM' + 'L'.join(f'{px:.1f},{-py:.1f}' for px, py in inner) + 'Z"/>'
+    o += R(xt - 130, H - TH, cx, H)
+    return SVG(o, [0, -8, cx + rx, H + 8], label='AKARI ITO')
