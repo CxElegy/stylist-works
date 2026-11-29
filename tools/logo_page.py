@@ -81,6 +81,60 @@ G += [('P', '猫：左を向いて座り、尾が右へ流れる', '猫が語の
         ('S2', '流れる筆記体', lambda: X.flourish2('great-vibes')),
         ('S3', '細い線', lambda: X.flourish2('herr-von-muellerhoff', th=8, tk=30))])]
 
+PF = lambda w, st='normal': X.F('playfair-display', w, st)
+G += [('T', '猫：ほかの組み方', '紋章（名前が弧になり、猫が真ん中）／2行の筆記体の終わりに猫／小さな ITO の I が猫', [
+        ('T1', '紋章', lambda: X.badge()),
+        ('T2', '紋章・輪つき', lambda: X.badge(ring=10)),
+        ('T3', '紋章・振り向く猫', lambda: X.badge(name='look', ring=10)),
+        ('T4', '2行の筆記体＋猫', lambda: X.stack_cat()),
+        ('T5', '2行の太い筆＋猫', lambda: X.stack_cat(('mr-dafoe', 400), off=.7, lead=.9)),
+        ('T6', '筆記体＋小さな ITO の I が猫', lambda: X.lockup_cat()),
+        ('T7', '流れる筆記体＋小さな ITO の I が猫', lambda: X.lockup_cat(('great-vibes', 400)))]),
+     ('U', '活字の組み方いろいろ', '筆記体ではない、太い・細いの差が大きい書体', [
+        ('U1', '大文字と小文字・太い', lambda: X.plain(PF(900), 'Akari Ito', -10)),
+        ('U2', '小文字・太い', lambda: X.plain(X.F('gloock'), 'akari ito', -14)),
+        ('U3', '斜体の大文字・広く', lambda: X.plain(PF(400, 'italic'), 'AKARI ITO', 160, 520)),
+        ('U4', '細い大文字・とても広く・上下に線', lambda: X.plain(X.F('bodoni-moda', 400), 'AKARI ITO', 620, 1500, rules=14)),
+        ('U5', '細い大文字と小文字', lambda: X.plain(X.F('italiana'), 'Akari Ito', 40)),
+        ('U6', '斜体の大文字と小文字・太い', lambda: X.plain(PF(900, 'italic'), 'Akari Ito', 0))]),
+     ('V', 'アール・デコ風', '1920〜30年代のポスターの字', [
+        ('V1', '細い線・広く', lambda: X.plain(X.F('poiret-one'), 'AKARI ITO', 120, 420)),
+        ('V2', '太い・細いが極端', lambda: X.plain(X.F('limelight'), 'AKARI ITO', 30)),
+        ('V3', '何本もの線', lambda: X.plain(X.F('monoton'), 'AKARI ITO', 20)),
+        ('V4', '碑文の大文字', lambda: X.plain(X.F('cinzel', 900), 'AKARI ITO', 60)),
+        ('V5', 'やわらかい太い字', lambda: X.plain(X.F('kalnia', 700), 'Akari Ito', 0))]),
+     ('W', 'ステンシル（ほかの字で）', '手本：Meredith Liberty', [
+        ('W1', 'とても太い', lambda: M.stencil('AKARI ITO', font='abril-fatface', r=13, ls=50)),
+        ('W2', '大文字と小文字', lambda: M.stencil('Akari Ito', font='gloock', r=11, ls=30, sp=300)),
+        ('W3', 'インド風の太い字', lambda: M.stencil('AKARI ITO', font='rozha-one', r=9, ls=50, sp=300)),
+        ('W4', 'やわらかい字', lambda: M.stencil('AKARI ITO', font='yeseva-one', r=11, ls=50, sp=320))]),
+     ('X', '筆記体を2行に重ねる', '手本：Silent Green・Grail Club・Royale Montaine', [
+        ('X1', '銅版', lambda: X.stack2()),
+        ('X2', '太い筆', lambda: X.stack2(('mr-dafoe', 400), off=.7, lead=.9)),
+        ('X3', '一本線', lambda: X.stack2(('sacramento', 400), off=1.2, lead=.8)),
+        ('X4', '太く丸い', lambda: X.stack2(('pacifico', 400), off=.6, lead=.92)),
+        ('X5', '流れる筆記体', lambda: X.stack2(('great-vibes', 400), off=1.0, lead=.85))]),
+     ('Y', '影つき・二重線', '手本：Ultimate・Royale Montaine・Genco', [
+        ('Y1', '太い筆＋影', lambda: X.shaded(X.F('mr-dafoe'), shade=44)),
+        ('Y2', '太く丸い＋二重線', lambda: X.haloed(X.F('pacifico'))),
+        ('Y3', '大文字＋影', lambda: X.shaded(X.F('gloock'), 'AKARI ITO', 60, 380, shade=46)),
+        ('Y4', '太い斜体＋二重線', lambda: X.haloed(PF(900, 'italic'), 'Akari Ito', 0, None, 60, 34))]),
+     ('Z', '右上がりに傾ける', '手本：Criterion・Piccola Noce・Curvature', [
+        ('Z1', '銅版＋尾', lambda: M.script('pinyon-script', 'Akari Ito', th=14, tk=70, rot=8)),
+        ('Z2', '大きな頭文字＋尾', lambda: M.script('herr-von-muellerhoff', 'Akari Ito', th=12, tk=60, rot=8)),
+        ('Z3', '一本線', lambda: M.script('sacramento', 'Akari Ito', th=38, taper=False, rot=7)),
+        ('Z4', '太く丸い', lambda: M.script('pacifico', 'Akari Ito', th=60, tk=120, rot=7))])]
+
+def _r8():
+    """第8案（字の切れこみ・分かれ目に猫の横顔がはまる）を、そのまま取りこむ"""
+    import re
+    out = []
+    for c in re.findall(r'<section class="card">(.*?)</section>', open('logo-8.html').read(), flags=re.S):
+        h = re.search(r'<b>(.*?)</b><h2>(.*?)</h2>', c); sv = re.search(r'<svg.*?</svg>', c, flags=re.S).group(0)
+        out.append(('AA' + h.group(1)[1:], h.group(2), (lambda s: (lambda: s))(sv)))
+    return out
+G += [('AA', '猫：字の切れこみに猫の横顔がはまる', '第8案から。t の切れこみ・K の分かれ目に猫の頭（手本：Dribbble の猫ロゴ）', _r8())]
+
 TODO = ['G・H の猫は影絵をそのまま使っている。方向が決まったら、その字の線に合わせて猫を描き直す',
         'D〜G・K〜M は土台の筆記体の形がほぼそのまま（足したのは下線・尾・輪）。選ばれたら字そのものを描き直す',
         'O（全部自分で描いた字）はまだ粗い：足の太さの移り変わり、字の間、O の形']
@@ -99,8 +153,8 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 .card figcaption{margin-top:6px;font-size:12px;color:var(--mute)}.card figcaption b{color:var(--ink);font-size:14px;margin-right:6px}
 .todo{margin:8px 0 0;padding-left:1.3em;font-size:13px}.src{margin-top:28px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
-<h1>AKARI ITO ロゴ案（第15案・方向ごと）</h1>
-<p class="lead">18の方向、NUM案。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
+<h1>AKARI ITO ロゴ案（第16案・方向ごと）</h1>
+<p class="lead">26の方向、NUM案。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
 BODY
 <h2>まだ足りないところ</h2><ul class="todo">TODO</ul>
 <p class="src">D・E・F は土台の筆記体に、このロゴ用に設計した下線・尾・横棒を足したもの。C は土台の字から細い線を消して作り直したもの。土台の書体（すべて SIL OFL）：Playfair Display・Gloock・Bodoni Moda・Abril Fatface・Italiana・Sacramento・Petit Formal Script・Pinyon Script・Herr Von Muellerhoff・Monsieur La Doulaise・Great Vibes・Mr Dafoe・Playball・Pacifico・Oleo Script・Lily Script One。猫の体：パブリックドメインの影絵。前の案：<a href="logo-13.html">第13案</a>・<a href="logo-12.html">第12案</a>・<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
@@ -111,8 +165,10 @@ if __name__ == '__main__':
     for g, name, ref, items in G:
         body += f'<h2><b>{g}</b>{name}</h2><p class="ref">{ref}</p><div class="grid">'
         for i, d, fn in items:
+            try: fn()
+            except Exception as e: print(i, 'ERR', repr(e)); continue
             body += f'<figure class="card">{fn()}<figcaption><b>{i}</b>{d}</figcaption></figure>'; n += 1
         body += '</div>'
-    stamp = 'v15-' + time.strftime('%H%M%S')
+    stamp = 'v16-' + time.strftime('%H%M%S')
     open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
     print(stamp, n)

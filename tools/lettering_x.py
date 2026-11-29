@@ -310,3 +310,58 @@ def flourish2(name, text='Akari Ito', th=10, tk=40, w=400):
     y = min(box[1], 0) - em * .1; lp, lb = loops(box[0] - em * .3, box[2] + em * .4, y, em * .62, th, tk, 3, end=1.6)
     sp, sb = spiral(box[2] + em * .75, y + em * .5, em * .5, th, turns=1.4, a0=-math.pi / 2, sign=1)
     return SVG(g + lp + sp, U(U(box, lb), sb))
+
+# ---------------------------------------------------------------- 第16案の追加
+def plain(f, text, ls=0, sp=None, rules=0):
+    g, box, pos, W = run(f, text, ls, sp)
+    if rules:
+        cap = box[3]; y1 = box[3] + cap * .32; y0 = min(box[1], 0) - cap * .32
+        g += P([(box[0], y1), (box[2], y1), (box[2], y1 + rules), (box[0], y1 + rules)]) + P([(box[0], y0), (box[2], y0), (box[2], y0 - rules), (box[0], y0 - rules)])
+        box = [box[0], y0 - rules, box[2], y1 + rules]
+    return SVG(g, box)
+
+def arc_text(f, text, R, ls=0, sp=None, k=1.0):
+    """円の上側に沿って字を並べる（中心は原点、y は上向き）"""
+    pos, W = layout(f, text, ls, sp if sp is not None else f.g('I')['adv']); g = ''; W *= k
+    for p in pos:
+        if not p: continue
+        adv = p[1]['adv'] * k; xm = p[0] * k + adv / 2; th = math.degrees((xm - W / 2) / R)
+        g += f'<path transform="rotate({th:.2f}) translate({-adv / 2:.1f},{-R:.1f}) scale({k:.4f},{-k:.4f})" d="{p[1]["d"]}"/>'
+    return g, W / R / 2
+
+def badge(f=None, text='AKARI ITO', name='sit', ls=160, k=.5, ring=0):
+    f = f or F('bodoni-moda', 500); h = 800; cg, cw = cat(-CATS[name]['w'] * h / CATS[name]['h'] / 2, 0, h, name, tail=True)
+    cap = f.g('I')['b'][3] * k; R = h * .92; cy = h * .42
+    tg, half = arc_text(f, text, R, ls, 900, k)
+    inner = cg + f'<g transform="translate(0,{-cy:.0f})">{tg}</g>'
+    if ring: inner += f'<circle cx="0" cy="{-cy:.0f}" r="{R + cap + 90:.0f}" fill="none" stroke="currentColor" stroke-width="{ring}"/>'
+    e = R + cap + (100 if ring else 20)
+    return SVG(inner, [-e, min(-10, cy - e) if ring else -10, e, cy + e], label='AKARI ITO')
+
+def stack2(script=('pinyon-script', 400), off=.9, lead=.95, tail=False):
+    """筆記体を2行に重ねる（手本：Silent Green・Grail Club・Royale Montaine）"""
+    f = F(*script); g1, b1, _, _ = run(f, 'Akari'); em = f.g('o')['b'][3]; asc = b1[3]
+    g2, b2, _, _ = run(f, 'Ito', dx=em * off, dy=-asc * lead)
+    return SVG(g1 + g2, U(b1, b2))
+
+def shaded(f, text='Akari Ito', ls=0, sp=None, shade=40, gap=8, inline=0):
+    return deco(f, text, ls, sp if sp is not None else f.g('i')['adv'], inline=inline, shade=shade, gap=gap)
+
+def haloed(f, text='Akari Ito', ls=0, sp=None, w1=70, w2=40):
+    g, box, pos, W = run(f, text, ls, sp); return halo(g, box, w1, w2, pad=70)
+
+def lockup_cat(script=('pinyon-script', 400), k=.3, ls=520):
+    """筆記体の Akari ＋ 小さな大文字の ITO。ITO の I が猫"""
+    f1 = F(*script); g1, b1, _, _ = run(f1, 'Akari'); f2 = F('bodoni-moda', 500); em = b1[3]
+    cap = f2.g('I')['b'][3] * k; h = cap * 1.15; _, cw = cat(0, 0, h)
+    p2, w2 = layout(f2, 'TO', ls, 0); w2 *= k; tot = cw + ls * k * .6 + w2
+    dx = b1[2] - tot; dy = min(b1[1], 0) - cap - em * .16
+    cg, cw = cat(dx, dy, h); g2, b2, _, _ = run(f2, 'TO', ls, 0, dx=dx + cw + ls * k * .6, dy=dy, k=k)
+    return SVG(g1 + cg + g2, U(U(b1, b2), [dx, dy, dx + cw, dy + h]))
+
+def stack_cat(script=('pinyon-script', 400), off=.9, lead=.95, hk=.62):
+    """2行の筆記体。2行目の終わりに猫が座り、尾が o の下へ流れる"""
+    f = F(*script); g1, b1, _, _ = run(f, 'Akari'); em = f.g('o')['b'][3]; asc = b1[3]; dy = -asc * lead
+    g2, b2, _, _ = run(f, 'Ito', dx=em * off, dy=dy); h = asc * hk; x = b2[2] + asc * .08
+    cg, cw = cat(x, dy, h); tl, tb = cat_tail(b2, x, dy, h, h * .075, 0)
+    return SVG(g1 + g2 + cg + tl, U(U(U(b1, b2), tb), [x, dy, x + cw, dy + h]))

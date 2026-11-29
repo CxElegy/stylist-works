@@ -73,7 +73,7 @@ def flat(d, n=10):
             cur = []
     return out
 
-def stencil(text='AKARI ITO', font='gloock', r=11, ls=60, sp=380, scale=.5):
+def stencil(text='AKARI ITO', font='gloock', r=11, ls=60, sp=380, scale=.5, w=400):
     """ステンシル（手本：Meredith Liberty）：細い線を全部消して、太い所だけを残す。字を大きく描いて「細い所が消えるまで削って戻す」→ 輪郭に戻す"""
     from PIL import Image, ImageDraw, ImageFilter
     import numpy as np, potrace
