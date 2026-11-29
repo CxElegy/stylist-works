@@ -93,17 +93,20 @@ main{max-width:1080px;margin:0 auto;padding:32px 16px 80px}h1{font-size:26px;lin
 .small svg,.dark svg{display:block;height:VARpx;width:auto;max-width:100%}.dark{background:#111;color:#f3eee3;border-color:#111}
 .src{margin-top:32px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
-<h1>AKARI ITO 専用レタリング案（第11案）</h1>
-<p class="lead">手本（ROYCE・serif・Miles Davis）を量って分かったこと：飾りの線を足すのではなく、字の一部そのものが次の字の一部になっている。線の太さは「太い・細い」の2つだけ。つなぐ線は字の高さの外に出ない。それに合わせて作り直しました。<!--STAMP--></p>
+<h1>AKARI ITO 専用レタリング案（第12案）</h1>
+<p class="lead">手本（ROYCE・serif・Miles Davis）を量って分かったこと：飾りの線を足すのではなく、字の一部そのものが次の字の一部になっている。線の太さは「太い・細い」の2つだけ。つなぐ線は字の高さの外に出ない。それに合わせて作り直しました。R1・R2 は小文字、Q1・Q2 は大文字です。<!--STAMP--></p>
 CARDS
-<p class="src">K の足と T の横棒は、このロゴのために描き直したもの。土台の字：Gloock（SIL OFL）。前の案：<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
+<p class="src">K の足と T の横棒は、このロゴのために描き直したもの。土台の字：Gloock・Playfair Display Italic（SIL OFL）。前の案：<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
 </main></body></html>"""
 
-ALL = [('Q1', '1行', 'K の足が下りて細くなり、基線で折り返して A の細い斜めの線になる。T の横棒はそのまま伸びて O の肩に入る。', q1, 40),
-       ('Q2', '2行', '同じつなぎ方で2行に。上下とも字の高さと線の太さは同じ（Miles Davis は行で太さを変えていない）。', q3, 64)]
+import lettering_lc as LC
+ALL = [('R1', '小文字・広く空けて、1本の線で書いたようにつなぐ', '斜体の字がもともと持っている「出の細い線」を次の字まで延ばした。t の横棒は o まで。語の間はつながない。', lambda: LC.word(400, 70, 420), 44),
+       ('R2', '小文字・太く詰める', '同じ考えで、太い斜体を詰めたもの。つなぐのは a→r・t→o だけ（詰めると線が幹と二重に見えるため）。', lambda: LC.word(600, -36, 250, body=False), 44),
+       ('Q1', '大文字・1行', 'K の足が下りて細くなり、基線で折り返して A の細い斜めの線になる。T の横棒はそのまま伸びて O の肩に入る。', q1, 40),
+       ('Q2', '大文字・2行', '同じつなぎ方で2行に。上下とも字の高さと線の太さは同じ（Miles Davis は行で太さを変えていない）。', q3, 64)]
 if __name__ == '__main__':
     S = '/tmp/claude-0/-home-user/8e9b0926-5715-5300-8555-ac6cfd5ef825/scratchpad/'
-    stamp = 'v11-' + time.strftime('%H%M%S'); cards = ''
+    stamp = 'v12-' + time.strftime('%H%M%S'); cards = ''
     for i, n, d, fn, h in ALL:
         open(S + i + '.svg', 'w').write(fn())
         cards += (f'<section class="card"><header><b>{i}</b><h2>{n}</h2><p>{d}</p></header><div class="big">{fn()}</div>'
