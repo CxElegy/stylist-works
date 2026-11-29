@@ -25,18 +25,7 @@ G = [('A', '小文字・斜体を1本の線でつなぐ', '手本：Pentagram「
         ('F2', 'やや細い筆', lambda: M.script('playball', 'Akari Ito', th=30, tk=110))])]
 
 import lettering_x as X
-G += [('G', '猫：語の終わりに座る。尾が最後の字の下へ流れる', '尾は本物の猫と同じくらいの長さ。基線のすぐ下を流れて、先が少し上がる（尾は自分で描いた線。体はパブリックドメインの影絵）', [
-        ('G1', '銅版の筆記体', lambda: X.cat_word(X.F('pinyon-script'), 'Akari Ito', hk=.95)),
-        ('G2', '太い筆', lambda: X.cat_word(X.F('mr-dafoe'), 'Akari Ito', hk=.95)),
-        ('G3', '小文字の斜体', lambda: X.cat_word(LC.face(400), 'akari ito', ls=10, sp=300, hk=1.0)),
-        ('G4', '太く丸い手書き', lambda: X.cat_word(X.F('pacifico'), 'Akari Ito', hk=.9)),
-        ('G5', '振り向く猫', lambda: X.cat_word(X.F('great-vibes'), 'Akari Ito', hk=.8, name='look')),
-        ('G6', '大文字', lambda: X.cat_word(X.F('gloock'), 'AKARI ITO', ls=10, sp=330, hk=1.1, dropk=.16))]),
-     ('H', '猫：字のひとつが猫になる', '手本：Clinica Ramita（I が花）・Amora（o が花）。ITO の I を座る猫に', [
-        ('H1', '細い大文字・広く', lambda: X.cat_letter(X.F('bodoni-moda', 500), 'AKARI ITO', 6, ls=260, sp=900)),
-        ('H2', '太い大文字', lambda: X.cat_letter(X.F('gloock'), 'AKARI ITO', 6, ls=20, sp=330)),
-        ('H3', '細い線の猫', lambda: X.cat_letter(X.F('italiana'), 'AKARI ITO', 6, ls=120, sp=500, line=14)),
-        ('H4', '小文字の斜体', lambda: X.cat_letter(LC.face(600), 'akari ito', 6, ls=10, sp=280, hk=1.0))]),
+G += [
      ('J', '背の高い細身の大文字・字の中の線・影', '手本：Wonsowo・Genco', [
         ('J1', '細身', lambda: X.deco(sx=.62, ls=40, sp=420)),
         ('J2', '細身＋中の線', lambda: X.deco(sx=.62, ls=40, sp=420, inline=40)),
@@ -61,12 +50,7 @@ G += [('G', '猫：語の終わりに座る。尾が最後の字の下へ流れ�
         ('O1', '太い', X.drawn),
         ('O2', '細い', lambda: X.drawn(TK=70, TH=10))])]
 
-G += [('P', '猫：左を向いて座り、尾が右へ流れる', '猫が語の頭に。または I が猫で、尾が T の下へ流れる', [
-        ('P1', '銅版の筆記体', lambda: X.cat_word_l(X.F('pinyon-script'), 'Akari Ito', hk=.95)),
-        ('P2', '小文字の斜体', lambda: X.cat_word_l(LC.face(400), 'akari ito', ls=10, sp=300)),
-        ('P3', 'I が猫、尾が T の下へ（太い大文字）', lambda: X.cat_letter_tail(X.F('gloock'), 'AKARI ITO', 6, ls=20, sp=330)),
-        ('P4', 'I が猫、尾が T の下へ（細い大文字）', lambda: X.cat_letter_tail(X.F('bodoni-moda', 500), 'AKARI ITO', 6, ls=220, sp=800)),
-        ('P5', '太い大文字＋猫（右向き）', lambda: X.cat_word(X.F('abril-fatface'), 'AKARI ITO', ls=20, sp=300, hk=1.1, dropk=.16))]),
+G += [
      ('Q', '筆記体の名前＋小さな大文字', 'Akari を大きく筆記体で、ITO を小さく広く', [
         ('Q1', '銅版＋右下', lambda: X.lockup()),
         ('Q2', '太い筆＋中央', lambda: X.lockup(('mr-dafoe', 400), k=.26, side='center')),
@@ -74,22 +58,14 @@ G += [('P', '猫：左を向いて座り、尾が右へ流れる', '猫が語の
         ('Q4', '流れる筆記体＋中央', lambda: X.lockup(('great-vibes', 400), side='center'))]),
      ('R', '頭文字の印（AI）＋名前', '丸の中に A と I。下に小さく名前', [
         ('R1', '大文字', lambda: X.monogram('caps')),
-        ('R2', '小文字の斜体', lambda: X.monogram('lc')),
-        ('R3', 'I が猫', lambda: X.monogram('cat'))]),
+        ('R2', '小文字の斜体', lambda: X.monogram('lc'))]),
      ('S', '飾りの輪（大きく）', '手本：Thud・Fly on the Wall', [
         ('S1', '輪3つ＋巻き', lambda: X.flourish2('pinyon-script')),
         ('S2', '流れる筆記体', lambda: X.flourish2('great-vibes')),
         ('S3', '細い線', lambda: X.flourish2('herr-von-muellerhoff', th=8, tk=30))])]
 
 PF = lambda w, st='normal': X.F('playfair-display', w, st)
-G += [('T', '猫：ほかの組み方', '紋章（名前が弧になり、猫が真ん中）／2行の筆記体の終わりに猫／小さな ITO の I が猫', [
-        ('T1', '紋章', lambda: X.badge()),
-        ('T2', '紋章・輪つき', lambda: X.badge(ring=10)),
-        ('T3', '紋章・振り向く猫', lambda: X.badge(name='look', ring=10)),
-        ('T4', '2行の筆記体＋猫', lambda: X.stack_cat()),
-        ('T5', '2行の太い筆＋猫', lambda: X.stack_cat(('mr-dafoe', 400), off=.7, lead=.9)),
-        ('T6', '筆記体＋小さな ITO の I が猫', lambda: X.lockup_cat()),
-        ('T7', '流れる筆記体＋小さな ITO の I が猫', lambda: X.lockup_cat(('great-vibes', 400)))]),
+G += [
      ('U', '活字の組み方いろいろ', '筆記体ではない、太い・細いの差が大きい書体', [
         ('U1', '大文字と小文字・太い', lambda: X.plain(PF(900), 'Akari Ito', -10)),
         ('U2', '小文字・太い', lambda: X.plain(X.F('gloock'), 'akari ito', -14)),
@@ -133,10 +109,9 @@ def _r8():
         h = re.search(r'<b>(.*?)</b><h2>(.*?)</h2>', c); sv = re.search(r'<svg.*?</svg>', c, flags=re.S).group(0)
         out.append(('AA' + h.group(1)[1:], h.group(2), (lambda s: (lambda: s))(sv)))
     return out
-G += [('AA', '猫：字の切れこみに猫の横顔がはまる', '第8案から。t の切れこみ・K の分かれ目に猫の頭（手本：Dribbble の猫ロゴ）', _r8())]
+# 猫の案（G・H・P・T・AA・R3）は依頼主の指示で一覧から外した（2026-11-29「ねこ系は消して！」）
 
-TODO = ['G・H の猫は影絵をそのまま使っている。方向が決まったら、その字の線に合わせて猫を描き直す',
-        'D〜G・K〜M は土台の筆記体の形がほぼそのまま（足したのは下線・尾・輪）。選ばれたら字そのものを描き直す',
+TODO = ['D〜F・K〜M は土台の筆記体の形がほぼそのまま（足したのは下線・尾・輪）。選ばれたら字そのものを描き直す',
         'O（全部自分で描いた字）はまだ粗い：足の太さの移り変わり、字の間、O の形']
 
 PAGE = """<!doctype html>
@@ -154,10 +129,10 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 .todo{margin:8px 0 0;padding-left:1.3em;font-size:13px}.src{margin-top:28px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
 <h1>AKARI ITO ロゴ案（第16案・方向ごと）</h1>
-<p class="lead">26の方向、NUM案。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
+<p class="lead">GN の方向、NUM案。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
 BODY
 <h2>まだ足りないところ</h2><ul class="todo">TODO</ul>
-<p class="src">D・E・F は土台の筆記体に、このロゴ用に設計した下線・尾・横棒を足したもの。C は土台の字から細い線を消して作り直したもの。土台の書体（すべて SIL OFL）：Playfair Display・Gloock・Bodoni Moda・Abril Fatface・Italiana・Sacramento・Petit Formal Script・Pinyon Script・Herr Von Muellerhoff・Monsieur La Doulaise・Great Vibes・Mr Dafoe・Playball・Pacifico・Oleo Script・Lily Script One。猫の体：パブリックドメインの影絵。前の案：<a href="logo-13.html">第13案</a>・<a href="logo-12.html">第12案</a>・<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
+<p class="src">D・E・F は土台の筆記体に、このロゴ用に設計した下線・尾・横棒を足したもの。C は土台の字から細い線を消して作り直したもの。土台の書体（すべて SIL OFL）：Playfair Display・Gloock・Bodoni Moda・Abril Fatface・Italiana・Sacramento・Petit Formal Script・Pinyon Script・Herr Von Muellerhoff・Monsieur La Doulaise・Great Vibes・Mr Dafoe・Playball・Pacifico・Oleo Script・Lily Script One。前の案：<a href="logo-13.html">第13案</a>・<a href="logo-12.html">第12案</a>・<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
 </main></body></html>"""
 
 if __name__ == '__main__':
@@ -170,5 +145,5 @@ if __name__ == '__main__':
             body += f'<figure class="card">{fn()}<figcaption><b>{i}</b>{d}</figcaption></figure>'; n += 1
         body += '</div>'
     stamp = 'v16-' + time.strftime('%H%M%S')
-    open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
+    open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('GN', str(len(G))).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
     print(stamp, n)
