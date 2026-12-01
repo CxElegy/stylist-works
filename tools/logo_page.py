@@ -145,6 +145,16 @@ MAG = [('H', '【新】雑誌の題字ふう：太い・細いの差が大きい
         ('P10', '2行・弾む', lambda: X.mast2(X.FL('baloo-2', 800), 'akari', 'ito', -30, lead=.74, align='center'))])]
 for _g in reversed(MAG): G.insert(0, _g)
 
+# ---- 採点（第20案）。Claude の点：ファッションとしての格。①設計したと分かる ②スタイリストに合う品 ③ひとつの形にまとまる ④小さくても読める
+SC = dict(H1=7.5,H2=8,H3=7,H4=7,H5=7.5,H6=6.5,H7=7.5,H8=7, I1=6.5,I2=7,I3=6.5,I4=7.5,I5=7,I6=7.5,I7=6,
+  P1=5.5,P2=5,P3=5.5,P4=6,P5=5.5,P6=5,P7=6,P8=6,P9=4.5,P10=5,
+  G1=7.5,G2=7,G3=7,G4=6.5,G5=8,G6=6,G7=7,G8=6.5,G9=6,G10=6.5,G11=6.5,G12=5.5,G13=6,G14=5,G15=7.5,G16=6.5,G17=7,G18=6.5,G19=7.5,G20=6.5,G21=6,
+  A1=7,A3=5.5, B1=7,B2=6.5, C1=8,C3=6.5, D1=5,D2=5.5, E1=6,E2=5.5,E3=5.5, F1=5, J1=6.5,J2=6,J3=5.5,J4=5, K2=4.5, L1=4.5,L2=4, M1=5,M2=5,M3=4.5,
+  N1=9,N2=8, O1=5.5,O2=6, Q1=7,Q2=5.5,Q3=5.5,Q4=6.5, R1=7,R2=6.5, S1=4.5,S2=4.5,S3=5, U1=6,U2=6,U3=6.5,U4=7.5,U5=6.5,U6=5.5,
+  V1=6.5,V2=6.5,V3=4.5,V4=6,V5=5.5, W1=7,W3=6.5, X1=6.5,X2=5,X3=5,X4=4.5,X5=6, Y1=4.5,Y2=4.5,Y3=5,Y4=4.5, Z2=5)
+# 似たものを消した（残したほう）：A2(A1) C2(C1) W2・W4(W1・W3) F2(M の組) K1・K3(S の組) Z1(E1) Z3(D1) Z4(M1) M4(F1)
+DROP = set('A2 C2 W2 W4 F2 K1 K3 Z1 Z3 Z4 M4'.split())
+
 TODO = ['D〜F・K〜M は土台の筆記体の形がほぼそのまま（足したのは下線・尾・輪）。選ばれたら字そのものを描き直す',
         'O（全部自分で描いた字）はまだ粗い：足の太さの移り変わり、字の間、O の形']
 
@@ -162,14 +172,76 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 .g-G .card svg{height:150px}
 .g-H .card svg,.g-I .card svg,.g-P .card svg{height:120px}
 .card figcaption{margin-top:6px;font-size:12px;color:var(--mute)}.card figcaption b{color:var(--ink);font-size:14px;margin-right:6px}
+.sc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.sc b{color:var(--ink);font-size:14px}.sc .me{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.sc .cl{white-space:nowrap}.sc output{min-width:2.2em;color:var(--ink);font-weight:700;font-size:14px}
+.sc input{flex:1;min-width:60px;height:32px;accent-color:#111}.sc .df{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+.card.rated .sc .df.up{color:#0a7a3b}.card.rated .sc .df.dn{color:#b3261e}
+#bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 -14px;padding:10px 14px;background:rgba(243,238,227,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:13px}
+#bar select,#bar button{font:inherit;min-height:40px;padding:0 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
+#bar button.pri{background:var(--ink);color:#fff}#bar .cnt{margin-right:auto}
+#flat{display:none}body.flat #flat{display:grid}body.flat .bygroup{display:none}
+.rub{font-size:13px;color:var(--mute);max-width:52em;margin:0 0 10px}
 .todo{margin:8px 0 0;padding-left:1.3em;font-size:13px}.src{margin-top:28px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
-<h1>AKARI ITO ロゴ案（第19案・方向ごと）</h1>
+<h1>AKARI ITO ロゴ案（第20案・採点つき）</h1>
 <p class="lead">GN の方向、NUM案。新しい H・I・P の組（雑誌の題字ふう・かわいい丸い字）をいちばん上に置きました。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
+<p class="rub">点のつけかた（Claude）：10点満点。「ファッションとしての格」を、①ひと目で設計したと分かる ②スタイリストに合う品がある ③全体がひとつの形にまとまっている ④小さくしても読める、の4つで見ています。下のつまみで、あなたの点をつけてください（この端末に保存されます）。終わったら「結果をコピー」で会話に貼ってもらえれば、点の差から好みを学びます。</p>
+<div id="bar"><span class="cnt" id="cnt"></span>
+<label>並べ方 <select id="sort"><option value="g">方向ごと</option><option value="c">Claude の点が高い順</option><option value="m">あなたの点が高い順</option><option value="d">差が大きい順</option><option value="u">まだ点をつけていないもの</option></select></label>
+<button type="button" class="pri" id="copy">結果をコピー</button><button type="button" id="reset">点を消す</button></div>
+<div class="bygroup">
 BODY
+</div>
+<div class="grid" id="flat"></div>
 <h2>まだ足りないところ</h2><ul class="todo">TODO</ul>
-<p class="src">D・E・F は土台の筆記体に、このロゴ用に設計した下線・尾・横棒を足したもの。C は土台の字から細い線を消して作り直したもの。土台の書体（すべて SIL OFL）：Playfair Display・Gloock・Bodoni Moda・Abril Fatface・Italiana・Sacramento・Petit Formal Script・Pinyon Script・Herr Von Muellerhoff・Monsieur La Doulaise・Great Vibes・Mr Dafoe・Playball・Pacifico・Oleo Script・Lily Script One。前の案：<a href="logo-18.html">第18案</a>・<a href="logo-16.html">第16案</a>・<a href="logo-13.html">第13案</a>・<a href="logo-12.html">第12案</a>・<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
-</main></body></html>"""
+<p class="src">D・E・F は土台の筆記体に、このロゴ用に設計した下線・尾・横棒を足したもの。C は土台の字から細い線を消して作り直したもの。土台の書体（すべて SIL OFL）：Playfair Display・Gloock・Bodoni Moda・Abril Fatface・Italiana・Sacramento・Petit Formal Script・Pinyon Script・Herr Von Muellerhoff・Monsieur La Doulaise・Great Vibes・Mr Dafoe・Playball・Pacifico・Oleo Script・Lily Script One。前の案：<a href="logo-19.html">第19案</a>・<a href="logo-18.html">第18案</a>・<a href="logo-16.html">第16案</a>・<a href="logo-13.html">第13案</a>・<a href="logo-12.html">第12案</a>・<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
+</main>
+<script>
+(function () {
+  var KEY = "akari-logo-scores-v1", st = {}, cards = [].slice.call(document.querySelectorAll("figure.card[data-id]"));
+  try { st = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { st = {}; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  var home = cards.map(function (c) { return [c, c.parentNode, c.nextSibling]; });
+  function paint(c) {
+    var id = c.dataset.id, v = st[id], out = c.querySelector("output"), df = c.querySelector(".df"), inp = c.querySelector("input");
+    if (v == null) { out.textContent = "—"; df.textContent = ""; c.classList.remove("rated"); df.className = "df"; return; }
+    inp.value = v; out.textContent = String(v); c.classList.add("rated");
+    var d = v - parseFloat(c.dataset.c); df.textContent = (d > 0 ? "+" : "") + (Math.round(d * 10) / 10); df.className = "df " + (d >= 1 ? "up" : d <= -1 ? "dn" : "");
+  }
+  function count() { var n = cards.filter(function (c) { return st[c.dataset.id] != null; }).length; document.getElementById("cnt").textContent = "点をつけた数：" + n + " / " + cards.length; }
+  cards.forEach(function (c) {
+    paint(c);
+    var inp = c.querySelector("input");
+    function set() { st[c.dataset.id] = parseFloat(inp.value); save(); paint(c); count(); }
+    inp.addEventListener("input", set); inp.addEventListener("change", set);
+    inp.addEventListener("pointerdown", function () { if (st[c.dataset.id] == null) setTimeout(set, 0); });
+  });
+  count();
+  var sel = document.getElementById("sort"), flat = document.getElementById("flat");
+  function sort() {
+    var m = sel.value;
+    if (m === "g") { document.body.classList.remove("flat"); home.forEach(function (h) { h[1].insertBefore(h[0], h[2] && h[2].parentNode === h[1] ? h[2] : null); }); home.slice().forEach(function (h) { h[1].appendChild(h[0]); }); return; }
+    var cs = function (c) { return parseFloat(c.dataset.c); }, ms = function (c) { return st[c.dataset.id]; };
+    var list = cards.slice();
+    if (m === "c") list.sort(function (a, b) { return cs(b) - cs(a); });
+    if (m === "m") list = list.filter(function (c) { return ms(c) != null; }).sort(function (a, b) { return ms(b) - ms(a); });
+    if (m === "d") list = list.filter(function (c) { return ms(c) != null; }).sort(function (a, b) { return Math.abs(ms(b) - cs(b)) - Math.abs(ms(a) - cs(a)); });
+    if (m === "u") list = list.filter(function (c) { return ms(c) == null; });
+    home.forEach(function (h) { if (h[0].parentNode === flat) h[1].appendChild(h[0]); });
+    list.forEach(function (c) { flat.appendChild(c); }); document.body.classList.add("flat");
+  }
+  sel.addEventListener("change", sort);
+  document.getElementById("copy").addEventListener("click", function () {
+    var b = this, rows = cards.filter(function (c) { return st[c.dataset.id] != null; }).map(function (c) { return c.dataset.id + " " + st[c.dataset.id] + "（Claude " + c.dataset.c + "）"; });
+    var t = "ロゴの採点（" + rows.length + " / " + cards.length + "）\\n" + rows.join("\\n");
+    function ok() { b.textContent = "コピーしました"; setTimeout(function () { b.textContent = "結果をコピー"; }, 1600); }
+    function fb() { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) {} ta.remove(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
+  });
+  document.getElementById("reset").addEventListener("click", function () { if (!confirm("つけた点をすべて消します。よろしいですか？")) return; st = {}; save(); cards.forEach(paint); count(); sort(); });
+})();
+</script>
+</body></html>"""
 
 if __name__ == '__main__':
     body = ''; n = 0
@@ -178,8 +250,13 @@ if __name__ == '__main__':
         for i, d, fn in items:
             try: fn()
             except Exception as e: print(i, 'ERR', repr(e)); continue
-            body += f'<figure class="card">{fn()}<figcaption><b>{i}</b>{d}</figcaption></figure>'; n += 1
+            if i in DROP: continue
+            c = SC.get(i, 5)
+            body += (f'<figure class="card" data-id="{i}" data-c="{c}">{fn()}<figcaption><b>{i}</b>{d}</figcaption>'
+                     f'<div class="sc"><span class="cl" title="Claude の点">Claude <b>{c:g}</b></span>'
+                     f'<label class="me">あなた <output>—</output><input type="range" min="1" max="10" step="0.5" value="5" aria-label="{i} に点をつける（1〜10）"></label>'
+                     f'<span class="df"></span></div></figure>'); n += 1
         body += '</div>'
-    stamp = 'v19-' + time.strftime('%H%M%S')
+    stamp = 'v20-' + time.strftime('%H%M%S')
     open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('GN', str(len(G))).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
     print(stamp, n)
