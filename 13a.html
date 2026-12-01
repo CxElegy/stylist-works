@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>伊藤 あかり｜スタイリスト</title>
+<title>伊藤 あかり｜スタイリスト</title><!--v13a-2-->
 <meta name="description" content="スタイリスト 伊藤 あかり の作品集。ビューティーからファッション、キッズまで、雑誌・広告・カタログのスタイリング。">
 <style>
 @font-face{font-family:"Bodoni Moda";src:url("assets/fonts/bodoni-moda-400-latin.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
@@ -84,6 +84,9 @@ img,canvas{display:block;border:0}
   #ttl{font-size:calc(var(--u) * 12.4)}
 }
 @supports (height:100svh){ @media (max-width:899px){ .half{height:min(133.333vw,max(64svh,420px))} } }
+/* 依頼主（2026-12-01）：スマホでは上の半分（元の写真そのまま）はいらない → 切り片で組み直した半分だけを、最初の画面いっぱいに */
+@media (max-width:899px){ .half.orig{display:none} .half.frag{height:max(100vh,480px)} }
+@supports (height:100svh){ @media (max-width:899px){ .half.frag{height:max(100svh,480px)} } }
 
 /* ================= menu ================= */
 #menu{position:fixed;inset:0;z-index:40;background:#fff;overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;transition:opacity .2s linear}
