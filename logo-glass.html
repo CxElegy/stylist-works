@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>AKARI ITO ロゴ N1：透明なガラス（正面）</title><!--vgl-3-->
+<style>
+:root{--bg:#f3eee3;--ink:#111;--mute:#5b5750;--line:#d8d0c2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 14px 60px}h1{font-size:22px;line-height:1.3;margin:0 0 6px}.lead{color:var(--mute);margin:0 0 14px;max-width:52em;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center}.row b{font-size:12px;min-width:3.5em}
+button{font:inherit;font-size:13px;min-height:40px;padding:0 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;border-radius:0}button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.two{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
+figure{margin:0;background:#fff;border:1px solid var(--line);padding:10px}figure img{display:block;width:100%;height:auto}figcaption{font-size:12px;color:var(--mute);margin-top:6px}figcaption b{color:var(--ink);margin-right:8px}
+#stage{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#dfe4f3}#stage canvas{display:block;width:100%;height:100%}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:14px;background:#fff}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{white-space:nowrap}a{color:inherit}
+</style></head><body><main>
+<h1>ロゴ N1 に、手本の「A」の透明ガラス（正面から見た平らな見え方）</h1>
+<p class="lead">立体として回して見せるのをやめ、手本と同じく真正面から見た1枚の絵として合わせています。左が手本、右が再現。下の表は、手本をよく見て分かったことと、それをどう作ったか・まだ違う所です。<a href="logo.html">ロゴ案の一覧へ戻る</a></p>
+<div class="row" id="r-bg"><b>後ろ</b></div>
+<div class="two">
+<figure><img src="images/ref/glass/transparent-a.jpg" alt="手本の A"><figcaption><b>手本</b>小红书「设计师词典 25」表紙の A（Transparent）</figcaption></figure>
+<figure><div id="stage"><p id="msg">読みこみ中…</p></div><figcaption><b>再現</b>N1（three.js：厚みのある透明な板を正面から。動かしません）</figcaption></figure>
+</div>
+<table><tr><th>手本で見たこと</th><th>どう作ったか</th><th>いまの差</th></tr>
+<tr><td>① 面はとても透ける。後ろの円が、形も色もほぼそのまま見える</td><td>光を全部通す材質（transmission 1・ざらつき 0）。面の映りこみを弱くした（暗い環境）</td><td id="g1"></td></tr>
+<tr><td>② でも全部が同じに透けるわけではない：面に、斜めのうすい白い光の帯がかかる／面の中は後ろより少し暗く青い</td><td>面の上に斜めの白い帯を重ねる。中を通る光に、うすい青の色をつける</td><td id="g2"></td></tr>
+<tr><td>③ ふちの内側に面取りの帯。上と左を向いた帯は白く光り、右と下を向いた帯は暗い青。帯の境に細い白い線</td><td>板の角を面取りし、上と左に明るい光・右と下が暗い環境を映す</td><td id="g3"></td></tr>
+<tr><td>④ 帯の所は後ろがずれて見える（屈折）</td><td>屈折率 1.5、厚み 1.4</td><td id="g4"></td></tr>
+<tr><td>⑤ 角に、星形の強い光が 3〜4 個</td><td>左上を向いた角に、十字の光の点を置く</td><td id="g5"></td></tr>
+<tr><td>⑥ 下に、うすい青い影</td><td>字と同じ形を下へずらして、うすく重ねる</td><td id="g6"></td></tr></table>
+</main>
+<script src="data/logo3d.js"></script>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { SVGLoader } from "./assets/vendor/three/addons/SVGLoader.js";
+const stage = document.getElementById("stage"), msg = document.getElementById("msg"), q = new URLSearchParams(location.search);
+const GAP = { g1: "太い所（ITO）は近い。細い線（AKARI の細い所）は面がほとんど無く、帯だけになる", g2: "帯は入れたが、手本ほどやわらかく広くない", g3: "白い帯・暗い帯は出た。手本は帯の中にさらに細い白い線が何本か走り、もっと繊細", g4: "ずれは出るが小さい", g5: "置く場所は自動。手本ほど鋭くない", g6: "ぼかしが足りず、少し固い" };
+Object.keys(GAP).forEach((k) => document.getElementById(k).textContent = GAP[k]);
+let renderer; try { renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); } catch (e) { msg.textContent = "この端末では WebGL が使えないため、表示できません。"; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.toneMapping = THREE.NoToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace; stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(9, 4 / 3, 1, 400); cam.position.set(0, 0, 96);   /* 遠くから細い画角で：ほぼ平らな見え方 */
+function ctex(w, h, draw, map) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (map) t.mapping = map; return t; }
+/* 映りこむ環境：上と左が明るく、右と下が暗い。正面（面が映す所）は暗め */
+const envT = ctex(1024, 512, (g, w, h) => { g.fillStyle = "#6c7ea6"; g.fillRect(0, 0, w, h);
+  let l = g.createLinearGradient(0, 0, 0, h * .42); l.addColorStop(0, "#ffffff"); l.addColorStop(.7, "#eef3ff"); l.addColorStop(1, "rgba(238,243,255,0)"); g.fillStyle = l; g.fillRect(0, 0, w, h * .42);
+  g.fillStyle = "#ffffff"; g.fillRect(0, h * .2, w * .12, h * .5); g.fillRect(w * .9, h * .2, w * .1, h * .5);        /* 左（-x） */
+  g.fillStyle = "#3f5184"; g.fillRect(w * .38, h * .3, w * .24, h * .7);                                             /* 右（+x）は暗い */
+  l = g.createLinearGradient(0, h * .7, 0, h); l.addColorStop(0, "rgba(16,22,40,0)"); l.addColorStop(1, "#35467a"); g.fillStyle = l; g.fillRect(0, h * .7, w, h * .3);
+  g.fillStyle = "#3a4666"; g.fillRect(w * .66, h * .36, w * .18, h * .3); }, THREE.EquirectangularReflectionMapping);
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(envT).texture; scene.environmentIntensity = 1.5;
+function blob(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+const BGS = { ref: "手本ふう", photo: "写真", pattern: "地紋", white: "白" };
+const BGT = {
+  ref: () => ctex(1600, 1200, (g, w, h) => { const l = g.createLinearGradient(0, 0, w, h); l.addColorStop(0, "#dfe3f3"); l.addColorStop(1, "#d3d9ee"); g.fillStyle = l; g.fillRect(0, 0, w, h);
+    blob(g, w * .2, h * .56, h * .3, "#a9b3cf"); blob(g, w * .3, h * .6, h * .19, "#9aa5c4"); blob(g, w * .86, h * .3, h * .4, "rgba(196,203,236,.75)"); blob(g, w * .62, h * .9, h * .3, "rgba(170,186,226,.6)");
+    g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 3; g.beginPath(); g.arc(w * .1, h * 1.1, h * .9, 0, 7); g.stroke(); g.beginPath(); g.moveTo(w * .55, h); g.lineTo(w, h * .35); g.stroke(); }),
+  white: () => ctex(64, 64, (g, w, h) => { g.fillStyle = "#f3f0e9"; g.fillRect(0, 0, w, h); }),
+  pattern: () => ctex(1600, 1200, (g, w, h) => { g.fillStyle = "#f3f0e9"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(107,95,74,.3)"; g.lineWidth = 1.6; const R = 46;
+    for (let row = 0, y = 0; y < h + R; y += R / 2, row++) for (let x = (row % 2 ? R : 0) - R; x < w + R; x += R * 2) for (let r = R; r > 8; r -= 11) { g.beginPath(); g.arc(x, y, r, Math.PI, 0); g.stroke(); } }),
+  photo: () => { const t = new THREE.TextureLoader().load("images/tumblr/01-uniqlo-01.jpg", (tx) => { const a = tx.image.width / tx.image.height, pa = 4 / 3; tx.repeat.set(1, a / pa); tx.offset.set(0, (1 - a / pa) * .6); render(); }); t.colorSpace = THREE.SRGBColorSpace; return t; }
+};
+let bg = BGS[q.get("b")] ? q.get("b") : "ref"; const cache = {};
+const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(22, 16.5), new THREE.MeshBasicMaterial({ toneMapped: false })); bgMesh.position.z = -2.2; scene.add(bgMesh);
+function setBg() { cache[bg] = cache[bg] || BGT[bg](); bgMesh.material.map = cache[bg]; bgMesh.material.needsUpdate = true; }
+
+/* ロゴ */
+const data = new SVGLoader().parse(window.LOGO3D.N1), shapes = []; data.paths.forEach((p) => SVGLoader.createShapes(p).forEach((s) => shapes.push(s)));
+const f0 = new THREE.ShapeGeometry(shapes, 16); f0.computeBoundingBox(); const bb = f0.boundingBox, W = bb.max.x - bb.min.x, H = bb.max.y - bb.min.y, k = Math.min(11 / W, 8.4 / H), ox = bb.min.x + W / 2, oy = bb.min.y + H / 2;
+function fix(geo) { geo.translate(-ox, -oy, 0); geo.scale(k, -k, k); const idx = geo.index; if (idx) { const a = idx.array; for (let i = 0; i < a.length; i += 3) { const t = a[i]; a[i] = a[i + 2]; a[i + 2] = t; } } else { const a = geo.attributes.position.array; for (let i = 0; i < a.length; i += 9) for (let j = 0; j < 3; j++) { const t = a[i + j]; a[i + j] = a[i + 6 + j]; a[i + 6 + j] = t; } } geo.computeVertexNormals(); return geo; }
+const DEPTH = .42, BV = .075;
+const geo = fix(new THREE.ExtrudeGeometry(shapes, { depth: DEPTH / k, curveSegments: 20, bevelEnabled: true, bevelThickness: BV / k, bevelSize: BV / k, bevelOffset: -BV * .3 / k, bevelSegments: 1 }));
+geo.translate(0, 0, -DEPTH / 2);
+const glass = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0, transmission: 1, ior: 1.5, thickness: 1.6, attenuationColor: 0xffffff, attenuationDistance: 50, specularIntensity: 1, specularColor: 0xffffff, envMapIntensity: 1, clearcoat: 0 }));
+/* ⑥ 影：字の形を下へずらして、うすく何枚も */
+const shG = fix(f0.clone()); const shadow = new THREE.Group();
+for (let i = 1; i <= 7; i++) { const m = new THREE.Mesh(shG, new THREE.MeshBasicMaterial({ color: 0x3f5398, transparent: true, opacity: .035, depthWrite: false, toneMapped: false })); m.position.set(.012 * i, -.045 * i, -1.2); m.scale.set(1 + .002 * i, 1 + .002 * i, 1); shadow.add(m); }
+scene.add(shadow); scene.add(glass);
+/* ③ 面取りの帯：ここだけ鏡のように環境を映す（上・左は白、右・下は暗い青）。正面の面は描かない */
+const rimM = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: .12, envMapIntensity: 1.25, transparent: true, opacity: .78, depthWrite: false });
+rimM.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\n  if (abs(normalize(vNormal).z) > 0.93) discard;"); };
+const rim = new THREE.Mesh(geo, rimM); rim.renderOrder = 3; scene.add(rim);
+/* 面全体に、ごくうすい白（ガラスの面は後ろより少し白っぽい） */
+const veil = new THREE.Mesh(fix(f0.clone()), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .1, depthWrite: false, toneMapped: false })); veil.position.z = DEPTH / 2 + BV + .005; scene.add(veil);
+/* ② 面の上の、斜めのうすい白い帯 */
+const stG = fix(f0.clone()); { const p = stG.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + 5.5) / 11; uv[i * 2 + 1] = (p.getY(i) + 4.2) / 8.4; } stG.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); }
+const stT = ctex(512, 512, (g, w, h) => { g.clearRect(0, 0, w, h); g.translate(w / 2, h / 2); g.rotate(-.62); const band = (x, wd, a) => { const l = g.createLinearGradient(x - wd, 0, x + wd, 0); l.addColorStop(0, "rgba(255,255,255,0)"); l.addColorStop(.5, "rgba(255,255,255," + a + ")"); l.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = l; g.fillRect(x - wd, -w, wd * 2, w * 2); }; band(-150, 120, .75); band(40, 60, .5); band(190, 150, .65); });
+const streak = new THREE.Mesh(stG, new THREE.MeshBasicMaterial({ map: stT, transparent: true, opacity: .5, depthWrite: false, toneMapped: false })); streak.position.z = DEPTH / 2 + BV + .01; scene.add(streak);
+/* ⑤ 角の光：左上を向いた鋭い角をえらぶ */
+const glT = ctex(256, 256, (g, w, h) => { const c = w / 2; let r = g.createRadialGradient(c, c, 0, c, c, c * .5); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.08, "rgba(255,255,255,.7)"); r.addColorStop(.35, "rgba(255,255,255,.12)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, w, h);
+  const ray = (rot, len, wd) => { g.save(); g.translate(c, c); g.rotate(rot); const l = g.createLinearGradient(-len, 0, len, 0); l.addColorStop(0, "rgba(255,255,255,0)"); l.addColorStop(.5, "rgba(255,255,255,1)"); l.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = l; g.beginPath(); g.moveTo(-len, 0); g.lineTo(0, -wd); g.lineTo(len, 0); g.lineTo(0, wd); g.fill(); g.restore(); }; ray(0, c, 1.6); ray(Math.PI / 2, c, 1.6); ray(Math.PI / 4, c * .4, 1.1); ray(-Math.PI / 4, c * .4, 1.1); });
+const cand = []; shapes.forEach((s) => { const lists = [s.getPoints(4)].concat(s.holes.map((h) => h.getPoints(4))); lists.forEach((pts) => { const n = pts.length; for (let i = 0; i < n; i++) { const a = pts[(i + n - 1) % n], b = pts[i], c = pts[(i + 1) % n], v1 = new THREE.Vector2(b.x - a.x, b.y - a.y), v2 = new THREE.Vector2(c.x - b.x, c.y - b.y); if (v1.length() * k < .12 || v2.length() * k < .12) continue; const ang = Math.abs(Math.atan2(v1.x * v2.y - v1.y * v2.x, v1.dot(v2))); if (ang < 1.1) continue; const x = (b.x - ox) * k, y = -(b.y - oy) * k; cand.push({ x, y, s: -x * .55 + y + ang * .4 }); } }); });
+cand.sort((a, b) => b.s - a.s); const picks = []; for (const c of cand) { if (picks.length >= 4) break; if (picks.every((p) => Math.hypot(p.x - c.x, p.y - c.y) > 2.2)) picks.push(c); }
+picks.forEach((p, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glT, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: i < 3 ? 1 : .7 })); const s = i < 2 ? 1.9 : 1.2; sp.scale.set(s, s, 1); sp.position.set(p.x + .03, p.y - .03, DEPTH / 2 + BV + .05); scene.add(sp); });
+
+const r = document.getElementById("r-bg"), bs = {}; Object.keys(BGS).forEach((n) => { const b = document.createElement("button"); b.type = "button"; b.textContent = BGS[n]; b.addEventListener("click", () => { bg = n; setBg(); sync(); }); r.appendChild(b); bs[n] = b; });
+function sync() { Object.keys(bs).forEach((n) => bs[n].setAttribute("aria-pressed", String(n === bg))); render(); setTimeout(render, 400); }
+function size() { const b = stage.getBoundingClientRect(); renderer.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); render(); }
+function render() { renderer.render(scene, cam); }
+addEventListener("resize", size); setBg(); size(); sync(); msg.remove(); window.__ready = true;
+</script></body></html>

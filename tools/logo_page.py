@@ -233,6 +233,7 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 <div id="bar"><span class="cnt" id="cnt"></span>
 <label>並べ方 <select id="sort"><option value="g">方向ごと</option><option value="c">Claude の点が高い順</option><option value="m">あなたが「いい」にした順</option><option value="d">Claude と食い違ったもの</option><option value="u">まだ選んでいないもの</option></select></label>
 <button type="button" class="pri" id="copy">結果をコピー</button><button type="button" id="reset">選んだものを消す</button></div>
+<p class="rub"><b>新：</b><a href="logo-glass.html">N1 に手本の A の透明ガラス（正面から・手本と並べて見比べ）を開く →</a></p>
 <p class="rub"><b>新：</b><a href="logo-3d.html">three.js で本当に立体にしたガラスのロゴ（動く・透ける）を開く →</a></p>
 <div id="tabs" role="tablist"><button type="button" role="tab" id="tab-n" aria-selected="true">ロゴ案</button><button type="button" role="tab" id="tab-g" aria-selected="false">質感7種類（太い字）</button></div>
 <div id="glasswrap">
