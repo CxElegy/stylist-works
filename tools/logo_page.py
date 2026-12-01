@@ -112,7 +112,7 @@ def _r8():
 # 猫の案（G・H・P・T・AA・R3）は依頼主の指示で一覧から外した（2026-11-29「ねこ系は消して！」）
 
 import lettering_geo as GEO
-G.insert(0, ('G', '【新】ロゴ全体でひとつの形（四角・同じ太さの線）', '手本：小红书「品牌专属视觉符号｜LOGO设计」（MOKU・川一三木・PEBOTO・Hair）。書体を使わず、直線・円・斜めの線だけで字を組んだ。マス目・2行・印＋名前', [(i, d, fn) for i, d, fn in GEO.ALL]))
+G.insert(0, ('G', '【新】ロゴ全体でひとつの形（四角・同じ太さの線）', '手本：小红书「策界LOGO设计」の投稿5本。書体は使わず、字の作り方を6種類に分けて組んだ（直線と円／四角だけ／面で塗った形／小文字の丸と棒／丸い太線／切れ目のある太線）', [(i, d, fn) for i, d, fn in GEO.ALL]))
 
 TODO = ['D〜F・K〜M は土台の筆記体の形がほぼそのまま（足したのは下線・尾・輪）。選ばれたら字そのものを描き直す',
         'O（全部自分で描いた字）はまだ粗い：足の太さの移り変わり、字の間、O の形']
@@ -132,7 +132,7 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 .card figcaption{margin-top:6px;font-size:12px;color:var(--mute)}.card figcaption b{color:var(--ink);font-size:14px;margin-right:6px}
 .todo{margin:8px 0 0;padding-left:1.3em;font-size:13px}.src{margin-top:28px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
-<h1>AKARI ITO ロゴ案（第17案・方向ごと）</h1>
+<h1>AKARI ITO ロゴ案（第18案・方向ごと）</h1>
 <p class="lead">GN の方向、NUM案。新しい G の組をいちばん上に置きました。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
 BODY
 <h2>まだ足りないところ</h2><ul class="todo">TODO</ul>
@@ -148,6 +148,6 @@ if __name__ == '__main__':
             except Exception as e: print(i, 'ERR', repr(e)); continue
             body += f'<figure class="card">{fn()}<figcaption><b>{i}</b>{d}</figcaption></figure>'; n += 1
         body += '</div>'
-    stamp = 'v17-' + time.strftime('%H%M%S')
+    stamp = 'v18-' + time.strftime('%H%M%S')
     open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('GN', str(len(G))).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
     print(stamp, n)
