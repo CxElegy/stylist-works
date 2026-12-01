@@ -155,6 +155,28 @@ SC = dict(H1=7.5,H2=8,H3=7,H4=7,H5=7.5,H6=6.5,H7=7.5,H8=7, I1=6.5,I2=7,I3=6.5,I4
 # 似たものを消した（残したほう）：A2(A1) C2(C1) W2・W4(W1・W3) F2(M の組) K1・K3(S の組) Z1(E1) Z3(D1) Z4(M1) M4(F1)
 DROP = set('A2 C2 W2 W4 F2 K1 K3 Z1 Z3 Z4 M4'.split())
 
+import lettering_glass as GL
+PP = lambda: X.FL('poppins', 800)
+GLASS = [('T1', 'N1（2行）・透明', lambda: GL.glass(X.locked(), .024)),
+         ('T2', 'N1・半透明の青', lambda: GL.glass(X.locked(), .024, 'b')),
+         ('T3', 'N1・ふちに虹色', lambda: GL.glass(X.locked(), .024, 'p')),
+         ('T4', 'N2（上が細い）', lambda: GL.glass(X.locked(('bodoni-moda', 400), ('bodoni-moda', 900), ls1=-20, ls2=-40), .024)),
+         ('T5', 'H1 題字・大文字', lambda: GL.glass(X.mast(BM(700), 'AKARI ITO', -60), .07)),
+         ('T6', 'H3 題字・背が高い', lambda: GL.glass(X.mast(BM(900), 'AKARI ITO', -90, sy=1.35), .07)),
+         ('T7', 'H4 題字・小文字', lambda: GL.glass(X.mast(BM(700), 'akari ito', -50), .07)),
+         ('T8', 'H7 2行・小文字', lambda: GL.glass(X.mast2(BM(900), 'akari', 'ito', -40, lead=.78), .04)),
+         ('T9', 'I1 太い小文字', lambda: GL.glass(X.mast(PP(), 'akari ito', -50), .085)),
+         ('T10', 'I3 細身の太い大文字', lambda: GL.glass(X.mast(X.FP('anton-latin.woff2'), 'AKARI ITO', 10), .07)),
+         ('T11', 'I5 2行・太い小文字', lambda: GL.glass(X.mast2(X.FL('montserrat', 800), 'akari', 'ito', -60, lead=.8), .045)),
+         ('T12', 'P1 丸い小文字', lambda: GL.glass(X.mast(X.FL('nunito', 900), 'akari ito', -30), .085)),
+         ('T13', 'P3 ふっくら', lambda: GL.glass(X.mast(X.FL('baloo-2', 800), 'akari ito', -30, dot=True), .085)),
+         ('T14', 'U1 太い大文字と小文字', lambda: GL.glass(X.plain(PF(900), 'Akari Ito', -10), .075)),
+         ('T15', 'G3 面で塗った形', lambda: GL.glass(GEO.grid3('sh', gap=40), .028)),
+         ('T16', 'G7 2行・面で塗った形', lambda: GL.glass(GEO.two_rows('sh', gap=22, lead=40), .04)),
+         ('T17', 'G11 1行・面で塗った形', lambda: GL.glass(GEO.one_line('sh', gap=26), .09)),
+         ('T18', 'W1 ステンシル・とても太い', lambda: GL.glass(M.stencil('AKARI ITO', font='abril-fatface', r=13, ls=50), .07))]
+SC.update({f'T{k}': v for k, v in zip(range(1, 19), [8, 7, 6.5, 7.5, 7, 7, 6.5, 7, 6.5, 6.5, 6.5, 6, 5.5, 6, 6.5, 6.5, 6, 6.5])})
+
 TODO = ['D〜F・K〜M は土台の筆記体の形がほぼそのまま（足したのは下線・尾・輪）。選ばれたら字そのものを描き直す',
         'O（全部自分で描いた字）はまだ粗い：足の太さの移り変わり、字の間、O の形']
 
@@ -182,15 +204,25 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 #bar select,#bar button{font:inherit;min-height:40px;padding:0 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
 #bar button.pri{background:var(--ink);color:#fff}#bar .cnt{margin-right:auto}
 #flat{display:none}body.flat #flat{display:grid}body.flat .bygroup{display:none}
+.card.gl svg{height:150px;background:radial-gradient(34% 62% at 22% 56%,#8ea3d6 0,#8ea3d6 99%,transparent 100%),radial-gradient(60% 90% at 78% 40%,#c9bfe9 0,transparent 70%),linear-gradient(135deg,#cfd9f1,#aebde3)}
+#tabs{display:flex;gap:0;margin:14px 0 4px;border-bottom:2px solid var(--ink)}
+#tabs button{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-bottom:0;background:#fff;color:var(--ink);cursor:pointer;margin-right:6px}
+#tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
+#glasswrap{display:none}body.glass #glasswrap{display:block}body.glass .bygroup,body.glass #flat{display:none!important}body.glass #bar label{display:none}
 .rub{font-size:13px;color:var(--mute);max-width:52em;margin:0 0 10px}
 .todo{margin:8px 0 0;padding-left:1.3em;font-size:13px}.src{margin-top:28px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
-<h1>AKARI ITO ロゴ案（第21案・3つのボタンで選ぶ）</h1>
+<h1>AKARI ITO ロゴ案（第22案・ガラスの質感のタブを追加）</h1>
 <p class="lead">GN の方向、NUM案。新しい H・I・P の組（雑誌の題字ふう・かわいい丸い字）をいちばん上に置きました。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
 <p class="rub">点のつけかた（Claude）：10点満点。「ファッションとしての格」を、①ひと目で設計したと分かる ②スタイリストに合う品がある ③全体がひとつの形にまとまっている ④小さくしても読める、の4つで見ています。各ロゴの下の3つのボタン（いい／ふつう／なし）で選んでください（この端末に保存されます。もう一度押すと取り消し）。Claude の点は 7 以上を「いい」、5.5〜6.5 を「ふつう」、5 以下を「なし」として、あなたの選び方と比べます。終わったら「結果をコピー」で会話に貼ってください。</p>
 <div id="bar"><span class="cnt" id="cnt"></span>
 <label>並べ方 <select id="sort"><option value="g">方向ごと</option><option value="c">Claude の点が高い順</option><option value="m">あなたが「いい」にした順</option><option value="d">Claude と食い違ったもの</option><option value="u">まだ選んでいないもの</option></select></label>
 <button type="button" class="pri" id="copy">結果をコピー</button><button type="button" id="reset">選んだものを消す</button></div>
+<div id="tabs" role="tablist"><button type="button" role="tab" id="tab-n" aria-selected="true">ロゴ案</button><button type="button" role="tab" id="tab-g" aria-selected="false">ガラスの質感（太い字）</button></div>
+<div id="glasswrap">
+<p class="rub">太い字のロゴに、透明なガラスの質感をつけた版です。手本は小红书「设计师词典 25｜透明与半透明质感」の表紙の A：面はほぼ透明で後ろが見え、ふちの内側に線で区切られた帯があり、角が白く光ります。後ろが透けるのを見せるため、ここだけ色のついた背景にしています。T1〜T3 は同じロゴ（N1）で質感を3種類。</p>
+<div class="grid" id="glass">GLASSBODY</div>
+</div>
 <div class="bygroup">
 BODY
 </div>
@@ -222,12 +254,16 @@ BODY
     });
   });
   count();
+  var tn = document.getElementById("tab-n"), tg = document.getElementById("tab-g");
+  function tab(g) { document.body.classList.toggle("glass", g); tn.setAttribute("aria-selected", String(!g)); tg.setAttribute("aria-selected", String(g)); try { history.replaceState(null, "", g ? "#glass" : location.pathname + location.search); } catch (e) {} }
+  tn.addEventListener("click", function () { tab(false); }); tg.addEventListener("click", function () { tab(true); });
+  if (location.hash === "#glass") tab(true);
   var sel = document.getElementById("sort"), flat = document.getElementById("flat");
   function sort() {
     var m = sel.value;
     home.forEach(function (h) { h[1].appendChild(h[0]); });
     if (m === "g") { document.body.classList.remove("flat"); return; }
-    var cs = function (c) { return parseFloat(c.dataset.c); }, ms = function (c) { return st[c.dataset.id]; }, list = cards.slice();
+    var cs = function (c) { return parseFloat(c.dataset.c); }, ms = function (c) { return st[c.dataset.id]; }, list = cards.filter(function (c) { return !c.classList.contains("gl"); });
     if (m === "c") list.sort(function (a, b) { return cs(b) - cs(a); });
     if (m === "m") list = list.filter(function (c) { return ms(c) != null; }).sort(function (a, b) { return ms(b) - ms(a) || cs(b) - cs(a); });
     if (m === "d") list = list.filter(function (c) { return ms(c) != null && ms(c) !== mine(c); }).sort(function (a, b) { return Math.abs(ms(b) - mine(b)) - Math.abs(ms(a) - mine(a)); });
@@ -264,6 +300,14 @@ if __name__ == '__main__':
                      f'<span class="df"></span>'
                      f'<span class="bt" role="group" aria-label="{i} の評価"><button type="button" data-v="3" aria-pressed="false">いい</button><button type="button" data-v="2" aria-pressed="false">ふつう</button><button type="button" data-v="1" aria-pressed="false">なし</button></span></div></figure>'); n += 1
         body += '</div>'
-    stamp = 'v21-' + time.strftime('%H%M%S')
-    open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('GN', str(len(G))).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
+    gbody = ''
+    for i, d, fn in GLASS:
+        try: sv = fn()
+        except Exception as e: print(i, 'ERR', repr(e)); continue
+        c = SC.get(i, 6)
+        gbody += (f'<figure class="card gl" data-id="{i}" data-c="{c}">{sv}<figcaption><b>{i}</b>{d}</figcaption>'
+                  f'<div class="sc"><span class="cl" title="Claude の点">Claude <b>{c:g}</b></span><span class="df"></span>'
+                  f'<span class="bt" role="group" aria-label="{i} の評価"><button type="button" data-v="3" aria-pressed="false">いい</button><button type="button" data-v="2" aria-pressed="false">ふつう</button><button type="button" data-v="1" aria-pressed="false">なし</button></span></div></figure>'); n += 1
+    stamp = 'v22-' + time.strftime('%H%M%S')
+    open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('GN', str(len(G))).replace('GLASSBODY', gbody).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
     print(stamp, n)
