@@ -365,3 +365,50 @@ def stack_cat(script=('pinyon-script', 400), off=.9, lead=.95, hk=.62):
     g2, b2, _, _ = run(f, 'Ito', dx=em * off, dy=dy); h = asc * hk; x = b2[2] + asc * .08
     cg, cw = cat(x, dy, h); tl, tb = cat_tail(b2, x, dy, h, h * .075, 0)
     return SVG(g1 + g2 + cg + tl, U(U(U(b1, b2), tb), [x, dy, x + cw, dy + h]))
+
+# ---------------------------------------------------------------- 第19案：雑誌の題字ふう・かわいい丸い字
+L = 'assets/fonts/logo/'
+def FL(n, w): return Face(f'{L}{n}-latin-{w}-normal.woff2')
+def FP(p): return Face('assets/fonts/' + p)
+JPF = 'Hiragino Kaku Gothic ProN,Hiragino Sans,Yu Gothic,Noto Sans JP,Meiryo,sans-serif'
+
+def mast(f, text='AKARI ITO', ls=0, sp=None, sy=1.0, rules=0, jp=False, box=0, radius=0, bounce=None, dot=False):
+    """題字。sy：縦に伸ばす（細身の題字）／rules：上下の細い線／jp：下に日本語の名前／box：黒い箱に白抜き（余白の割合）／bounce：字ごとの上下と傾き／dot：語の間に丸"""
+    pos, W = layout(f, text, ls, sp if sp is not None else f.g('i' if text.islower() else 'I')['adv'] * (1.0 if text.islower() else 1.6))
+    g = ''; top = -1e9; bot = 1e9; k = 0
+    for i, p in enumerate(pos):
+        if not p: continue
+        dy, rot = (bounce[k % len(bounce)] if bounce else (0, 0)); k += 1
+        b = p[1]['b']; cx = p[0] + (b[0] + b[2]) / 2
+        g += f'<path transform="translate({p[0]:.1f},{-dy:.1f}) rotate({rot} {(b[0] + b[2]) / 2:.0f} 0) scale(1,{-sy:.3f})" d="{p[1]["d"]}"/>'
+        top = max(top, b[3] * sy + dy); bot = min(bot, b[1] * sy + dy)
+    box_ = [0, bot, W, top]; H = top - bot; extra = ''
+    if dot:
+        i = text.index(' '); x = (pos[i - 1][0] + pos[i - 1][1]['adv'] + pos[i + 1][0]) / 2; r = H * .07
+        g += f'<circle cx="{x:.0f}" cy="{-(bot + H * .42):.0f}" r="{r:.0f}"/>'
+    if rules:
+        y1 = top + H * .22; y0 = bot - H * .22
+        g += P([(0, y1), (W, y1), (W, y1 + rules), (0, y1 + rules)]) + P([(0, y0), (W, y0), (W, y0 - rules), (0, y0 - rules)]); box_ = [0, y0 - rules, W, y1 + rules]
+    if jp:
+        fs = H * .2; y = box_[1] - fs * 2.3
+        extra = f'<text x="{W / 2:.0f}" y="{-y:.0f}" text-anchor="middle" font-size="{fs:.0f}" letter-spacing="{fs * .6:.0f}" fill="currentColor" font-family="{JPF}">伊藤 あかり</text>'; box_[1] = y - fs * .4
+    if box:
+        m = H * box; x0, y0, x1, y1 = box_[0] - m * 1.3, box_[1] - m, box_[2] + m * 1.3, box_[3] + m
+        rect = f'<rect x="{x0:.0f}" y="{-y1:.0f}" width="{x1 - x0:.0f}" height="{y1 - y0:.0f}" rx="{radius * (y1 - y0):.0f}" fill="currentColor"/>'
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0 - 30:.0f} {-y1 - 30:.0f} {x1 - x0 + 60:.0f} {y1 - y0 + 60:.0f}" role="img" aria-label="Akari Ito">{rect}<g fill="#fff">{g}</g>'
+                + extra.replace('fill="currentColor"', 'fill="#fff"') + '</svg>')
+    return SVG(g, box_, label='Akari Ito').replace('</svg>', extra + '</svg>') if extra else SVG(g, box_, label='Akari Ito')
+
+def mast2(f, a='akari', b='ito', ls=0, lead=.86, box=0, radius=0, align='left'):
+    """2行に積んだ題字"""
+    g1, b1, _, w1 = run(f, a, ls, 0); h = b1[3]
+    w2 = layout(f, b, ls, 0)[1]
+    g2, b2, _, _ = run(f, b, ls, 0, dx=(0 if align == 'left' else (w1 - w2) / 2), dy=-h * lead)
+    bb = U(b1, b2)
+    if box:
+        m = h * box; x0, y0, x1, y1 = bb[0] - m, bb[1] - m, bb[2] + m, bb[3] + m
+        return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0 - 30:.0f} {-y1 - 30:.0f} {x1 - x0 + 60:.0f} {y1 - y0 + 60:.0f}" role="img" aria-label="Akari Ito">'
+                f'<rect x="{x0:.0f}" y="{-y1:.0f}" width="{x1 - x0:.0f}" height="{y1 - y0:.0f}" rx="{radius * (y1 - y0):.0f}" fill="currentColor"/><g fill="#fff">{g1}{g2}</g></svg>')
+    return SVG(g1 + g2, bb, label='Akari Ito')
+
+BOUNCE = [(0, -4), (26, 3), (-10, -2), (18, 4), (0, -3), (22, 2), (-8, -4), (14, 3)]

@@ -114,6 +114,37 @@ def _r8():
 import lettering_geo as GEO
 G.insert(0, ('G', '【新】ロゴ全体でひとつの形（四角・同じ太さの線）', '手本：小红书「策界LOGO设计」の投稿5本。書体は使わず、字の作り方を6種類に分けて組んだ（直線と円／四角だけ／面で塗った形／小文字の丸と棒／丸い太線／切れ目のある太線）', [(i, d, fn) for i, d, fn in GEO.ALL]))
 
+BM = lambda w: X.F('bodoni-moda', w)
+MAG = [('H', '【新】雑誌の題字ふう：太い・細いの差が大きい字', 'ファッション誌の題字のつくり：背が高い・字の間を詰める・細い線と太い線の差。上下の細い線や日本語の名前を添えたもの', [
+        ('H1', '大文字・詰める', lambda: X.mast(BM(700), 'AKARI ITO', -60)),
+        ('H2', '大文字・背を高く・細い', lambda: X.mast(BM(400), 'AKARI ITO', -40, sy=1.5)),
+        ('H3', '大文字・背を高く・太い', lambda: X.mast(BM(900), 'AKARI ITO', -90, sy=1.35)),
+        ('H4', '小文字・詰める', lambda: X.mast(BM(700), 'akari ito', -50)),
+        ('H5', '上下に細い線＋日本語', lambda: X.mast(X.F('gloock'), 'AKARI ITO', -10, rules=10, jp=True)),
+        ('H6', '斜体の小文字', lambda: X.mast(X.FP('instrument-serif-italic-latin.woff2'), 'akari ito', -6)),
+        ('H7', '2行・小文字', lambda: X.mast2(BM(900), 'akari', 'ito', -40, lead=.78)),
+        ('H8', '細い大文字・広く＋日本語', lambda: X.mast(X.F('italiana'), 'AKARI ITO', 220, 620, jp=True))]),
+     ('I', '【新】雑誌の題字ふう：太い小文字・黒い箱', '太いゴシックを詰めた題字、黒い箱に白抜きの題字', [
+        ('I1', '太い小文字・詰める', lambda: X.mast(X.FL('poppins', 800), 'akari ito', -50)),
+        ('I2', '黒い箱に白抜き', lambda: X.mast(X.FL('poppins', 800), 'akari ito', -50, box=.3)),
+        ('I3', '細身の太い大文字', lambda: X.mast(X.FP('anton-latin.woff2'), 'AKARI ITO', 10)),
+        ('I4', '細身の大文字・黒い箱', lambda: X.mast(X.FP('anton-latin.woff2'), 'AKARI ITO', 10, box=.26)),
+        ('I5', '2行・左そろえ', lambda: X.mast2(X.FL('montserrat', 800), 'akari', 'ito', -60, lead=.8)),
+        ('I6', '2行・黒い箱', lambda: X.mast2(X.FL('poppins', 800), 'akari', 'ito', -50, lead=.82, box=.22)),
+        ('I7', '大文字・詰める＋日本語', lambda: X.mast(X.FL('montserrat', 800), 'AKARI ITO', -70, jp=True))]),
+     ('P', '【新】かわいい丸い字', '丸い太い字。弾むように上下させたもの、丸い箱、語の間の丸', [
+        ('P1', '丸い小文字', lambda: X.mast(X.FL('nunito', 900), 'akari ito', -30)),
+        ('P2', '弾む小文字', lambda: X.mast(X.FL('fredoka', 700), 'akari ito', -20, bounce=X.BOUNCE)),
+        ('P3', 'ふっくら・語の間に丸', lambda: X.mast(X.FL('baloo-2', 800), 'akari ito', -30, dot=True)),
+        ('P4', '細めの丸い字・広く', lambda: X.mast(X.FL('quicksand', 700), 'akari ito', 60)),
+        ('P5', 'まるい字', lambda: X.mast(X.FL('comfortaa', 700), 'akari ito', 10)),
+        ('P6', '丸ゴシックの大文字＋日本語', lambda: X.mast(X.FL('m-plus-rounded-1c', 900), 'AKARI ITO', -20, jp=True)),
+        ('P7', '丸い箱に白抜き', lambda: X.mast(X.FL('nunito', 900), 'akari ito', -30, box=.34, radius=.5)),
+        ('P8', '2行・丸い箱', lambda: X.mast2(X.FL('fredoka', 700), 'akari', 'ito', -20, lead=.8, box=.24, radius=.18, align='center')),
+        ('P9', '弾む大文字', lambda: X.mast(X.FL('zen-maru-gothic', 900), 'AKARI ITO', -10, bounce=X.BOUNCE)),
+        ('P10', '2行・弾む', lambda: X.mast2(X.FL('baloo-2', 800), 'akari', 'ito', -30, lead=.74, align='center'))])]
+for _g in reversed(MAG): G.insert(0, _g)
+
 TODO = ['D〜F・K〜M は土台の筆記体の形がほぼそのまま（足したのは下線・尾・輪）。選ばれたら字そのものを描き直す',
         'O（全部自分で描いた字）はまだ粗い：足の太さの移り変わり、字の間、O の形']
 
@@ -129,14 +160,15 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 .card{background:#fff;border:1px solid var(--line);padding:10px;margin:0}
 .card svg{display:block;width:100%;height:96px}
 .g-G .card svg{height:150px}
+.g-H .card svg,.g-I .card svg,.g-P .card svg{height:120px}
 .card figcaption{margin-top:6px;font-size:12px;color:var(--mute)}.card figcaption b{color:var(--ink);font-size:14px;margin-right:6px}
 .todo{margin:8px 0 0;padding-left:1.3em;font-size:13px}.src{margin-top:28px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
-<h1>AKARI ITO ロゴ案（第18案・方向ごと）</h1>
-<p class="lead">GN の方向、NUM案。新しい G の組をいちばん上に置きました。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
+<h1>AKARI ITO ロゴ案（第19案・方向ごと）</h1>
+<p class="lead">GN の方向、NUM案。新しい H・I・P の組（雑誌の題字ふう・かわいい丸い字）をいちばん上に置きました。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
 BODY
 <h2>まだ足りないところ</h2><ul class="todo">TODO</ul>
-<p class="src">D・E・F は土台の筆記体に、このロゴ用に設計した下線・尾・横棒を足したもの。C は土台の字から細い線を消して作り直したもの。土台の書体（すべて SIL OFL）：Playfair Display・Gloock・Bodoni Moda・Abril Fatface・Italiana・Sacramento・Petit Formal Script・Pinyon Script・Herr Von Muellerhoff・Monsieur La Doulaise・Great Vibes・Mr Dafoe・Playball・Pacifico・Oleo Script・Lily Script One。前の案：<a href="logo-16.html">第16案</a>・<a href="logo-13.html">第13案</a>・<a href="logo-12.html">第12案</a>・<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
+<p class="src">D・E・F は土台の筆記体に、このロゴ用に設計した下線・尾・横棒を足したもの。C は土台の字から細い線を消して作り直したもの。土台の書体（すべて SIL OFL）：Playfair Display・Gloock・Bodoni Moda・Abril Fatface・Italiana・Sacramento・Petit Formal Script・Pinyon Script・Herr Von Muellerhoff・Monsieur La Doulaise・Great Vibes・Mr Dafoe・Playball・Pacifico・Oleo Script・Lily Script One。前の案：<a href="logo-18.html">第18案</a>・<a href="logo-16.html">第16案</a>・<a href="logo-13.html">第13案</a>・<a href="logo-12.html">第12案</a>・<a href="logo-10.html">第10案</a>・<a href="logo-9.html">第9案</a>・<a href="logo-8.html">第8案</a>・<a href="logo-7.html">第7案</a>。</p>
 </main></body></html>"""
 
 if __name__ == '__main__':
@@ -148,6 +180,6 @@ if __name__ == '__main__':
             except Exception as e: print(i, 'ERR', repr(e)); continue
             body += f'<figure class="card">{fn()}<figcaption><b>{i}</b>{d}</figcaption></figure>'; n += 1
         body += '</div>'
-    stamp = 'v18-' + time.strftime('%H%M%S')
+    stamp = 'v19-' + time.strftime('%H%M%S')
     open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('GN', str(len(G))).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
     print(stamp, n)
