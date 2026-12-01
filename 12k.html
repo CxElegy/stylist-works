@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>12K 伊藤 あかり｜スタイリスト</title><!--v12k-1-->
+<title>12K 伊藤 あかり｜スタイリスト</title><!--v12k-2-->
 <meta name="robots" content="noindex">
 <meta name="description" content="スタイリスト 伊藤 あかりの作品集。">
 <link rel="preload" href="assets/fonts/archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -211,6 +211,9 @@ img { -webkit-user-drag: none; }
 #hbtn img, #hghost { display: block; width: 100%; height: 100%; }   /* 箱の大きさは写真の比率どおりに計算する（切らない） */
 #hbtn img { transition: opacity .35s linear; }
 #hghost { transition: opacity .35s linear; opacity: 0; pointer-events: none; }
+/* 切り抜いた人物（背景なし）：大きなロゴの前に人が立つ。箱の影はやめて、足もとにだけ淡い影 */
+#stage.cut { top: 7%; bottom: 0; width: min(46vw, 760px); }
+#stage.cut #hbtn, #stage.cut #hghost { box-shadow: none; filter: drop-shadow(0 16px 14px rgba(0,0,0,.2)); }
 #hcta { position: absolute; left: var(--gut); bottom: 8%; display: flex; align-items: center; gap: 28px; }
 #hside { position: absolute; right: var(--gut); bottom: 8%; min-width: 150px; }
 #hlabel { margin: 0; }
@@ -222,6 +225,7 @@ img { -webkit-user-drag: none; }
   #hero h1 { margin-top: 14px; }
   #logo-n1 { position: static; transform: none; width: min(100%, 62vh); height: auto; max-width: none; margin: 0 auto; }
   #stage { position: relative; left: auto; top: auto; bottom: auto; transform: none; width: min(74%, 480px); height: 38vh; min-height: 250px; margin: -24% auto 0; }
+  #stage.cut { top: auto; bottom: auto; width: min(92%, 560px); height: 50vh; min-height: 320px; margin: -34% auto 0; }
   #hside { position: static; margin-top: 18px; min-width: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
   #hcta { position: static; margin-top: 14px; gap: 22px; }
 }
@@ -556,6 +560,7 @@ img { -webkit-user-drag: none; }
 <script src="data/thumbs.js"></script>
 <script src="data/selection.js"></script>
 <script src="data/profile.js"></script>
+<script src="data/cutouts.js"></script>
 <script>
 (function () {
   "use strict";
@@ -763,13 +768,20 @@ img { -webkit-user-drag: none; }
   var stage = $("stage"), hbtn = $("hbtn"), himg = $("himg"), hghost = $("hghost");
   var hi = 0, hTimer = 0, hTok = 0;
   var HOLD = 3500;
+  var CUT = window.CUTOUTS || {};
+  /* 最初の画面で回す写真：その組に切り抜きがあれば切り抜きだけ、無ければ元の写真 */
+  function heroList() {
+    if (!cur._hero) { var c = cur.list.filter(function (p) { return CUT[p]; }); cur._hero = c.length ? c : cur.list; }
+    return cur._hero;
+  }
   function fitHero(path) {
-    var s = SIZES[path] || [3, 4], r = stage.getBoundingClientRect();
+    stage.classList.toggle("cut", !!CUT[path]);
+    var s = CUT[path] ? [CUT[path].w, CUT[path].h] : (SIZES[path] || [3, 4]), r = stage.getBoundingClientRect();
     var k = Math.min(r.width / s[0], r.height / s[1]);
     return [Math.max(1, Math.round(s[0] * k)), Math.max(1, Math.round(s[1] * k))];
   }
   function showHero(i, fade) {
-    var list = cur.list, n = list.length; if (!n) return;
+    var list = heroList(), n = list.length; if (!n) return;
     hi = ((i % n) + n) % n;
     var path = list[hi], my = ++hTok, prev = himg.getAttribute("src");
     var wh = fitHero(path);
@@ -783,27 +795,27 @@ img { -webkit-user-drag: none; }
       himg.style.transition = "none"; himg.style.opacity = "1";
     }
     hbtn.style.width = wh[0] + "px"; hbtn.style.height = wh[1] + "px";
-    himg.src = got[path] ? path : small(path);
+    himg.src = CUT[path] ? CUT[path].src : (got[path] ? path : small(path));
     himg.setAttribute("data-src", path);
     himg.alt = cur.title + " " + (hi + 1);
     hbtn.setAttribute("aria-label", cur.title + "の写真 " + (hi + 1) + " を大きく表示");
-    if (!got[path]) full(path, function () { if (my === hTok && himg.getAttribute("src") !== path) himg.src = path; });
+    if (!CUT[path] && !got[path]) full(path, function () { if (my === hTok && himg.getAttribute("src") !== path) himg.src = path; });
     if (fade) {
       void himg.offsetWidth;
       hghost.style.transition = ""; himg.style.transition = "";
       hghost.style.opacity = "0"; himg.style.opacity = "1";
     }
-    if (n > 1) { var nx = new Image(); nx.src = small(list[(hi + 1) % n]); }
+    if (n > 1) { var np = list[(hi + 1) % n], nx = new Image(); nx.src = CUT[np] ? CUT[np].src : small(np); }
   }
   function refit() {
-    var path = cur.list[hi]; if (!path) return;
+    var path = heroList()[hi]; if (!path) return;
     var wh = fitHero(path);
     hbtn.style.width = wh[0] + "px"; hbtn.style.height = wh[1] + "px";
     hghost.style.opacity = "0";
   }
   function heroPlay() {
     clearInterval(hTimer); hTimer = 0;
-    if (calm() || cur.list.length < 2) return;
+    if (calm() || heroList().length < 2) return;
     hTimer = setInterval(function () {
       if (doc.hidden || view !== "home" || lbOn || menuOpen) return;
       showHero(hi + 1, true);
@@ -812,7 +824,7 @@ img { -webkit-user-drag: none; }
   if (mqCalm.addEventListener) mqCalm.addEventListener("change", heroPlay);
   hbtn.addEventListener("click", function () {
     if (view !== "home") return;
-    openLb({ title: cur.title, items: cur.list.slice(), btns: null, from: hbtn }, hi);
+    openLb({ title: cur.title, items: cur.list.slice(), btns: null, from: hbtn }, Math.max(0, cur.list.indexOf(heroList()[hi])));
   });
   /* 小さい画像を先に読んでおく（指した瞬間に切り替えられるように） */
   var keep = [];
