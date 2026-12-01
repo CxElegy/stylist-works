@@ -172,10 +172,12 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 .g-G .card svg{height:150px}
 .g-H .card svg,.g-I .card svg,.g-P .card svg{height:120px}
 .card figcaption{margin-top:6px;font-size:12px;color:var(--mute)}.card figcaption b{color:var(--ink);font-size:14px;margin-right:6px}
-.sc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
-.sc b{color:var(--ink);font-size:14px}.sc .me{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.sc .cl{white-space:nowrap}.sc output{min-width:2.2em;color:var(--ink);font-weight:700;font-size:14px}
-.sc input{flex:1;min-width:60px;height:32px;accent-color:#111}.sc .df{min-width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
-.card.rated .sc .df.up{color:#0a7a3b}.card.rated .sc .df.dn{color:#b3261e}
+.sc{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.sc b{color:var(--ink);font-size:14px}.sc .cl{white-space:nowrap}.sc .df{text-align:right;white-space:nowrap}
+.sc .bt{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sc .bt button{font:inherit;font-size:14px;min-height:44px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;border-radius:0}
+.sc .bt button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.card.rated .sc .df.same{color:#0a7a3b}.card.rated .sc .df.diff{color:#b3261e}
 #bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 -14px;padding:10px 14px;background:rgba(243,238,227,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);font-size:13px}
 #bar select,#bar button{font:inherit;min-height:40px;padding:0 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
 #bar button.pri{background:var(--ink);color:#fff}#bar .cnt{margin-right:auto}
@@ -183,12 +185,12 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 .rub{font-size:13px;color:var(--mute);max-width:52em;margin:0 0 10px}
 .todo{margin:8px 0 0;padding-left:1.3em;font-size:13px}.src{margin-top:28px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
-<h1>AKARI ITO ロゴ案（第20案・採点つき）</h1>
+<h1>AKARI ITO ロゴ案（第21案・3つのボタンで選ぶ）</h1>
 <p class="lead">GN の方向、NUM案。新しい H・I・P の組（雑誌の題字ふう・かわいい丸い字）をいちばん上に置きました。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
-<p class="rub">点のつけかた（Claude）：10点満点。「ファッションとしての格」を、①ひと目で設計したと分かる ②スタイリストに合う品がある ③全体がひとつの形にまとまっている ④小さくしても読める、の4つで見ています。下のつまみで、あなたの点をつけてください（この端末に保存されます）。終わったら「結果をコピー」で会話に貼ってもらえれば、点の差から好みを学びます。</p>
+<p class="rub">点のつけかた（Claude）：10点満点。「ファッションとしての格」を、①ひと目で設計したと分かる ②スタイリストに合う品がある ③全体がひとつの形にまとまっている ④小さくしても読める、の4つで見ています。各ロゴの下の3つのボタン（いい／ふつう／なし）で選んでください（この端末に保存されます。もう一度押すと取り消し）。Claude の点は 7 以上を「いい」、5.5〜6.5 を「ふつう」、5 以下を「なし」として、あなたの選び方と比べます。終わったら「結果をコピー」で会話に貼ってください。</p>
 <div id="bar"><span class="cnt" id="cnt"></span>
-<label>並べ方 <select id="sort"><option value="g">方向ごと</option><option value="c">Claude の点が高い順</option><option value="m">あなたの点が高い順</option><option value="d">差が大きい順</option><option value="u">まだ点をつけていないもの</option></select></label>
-<button type="button" class="pri" id="copy">結果をコピー</button><button type="button" id="reset">点を消す</button></div>
+<label>並べ方 <select id="sort"><option value="g">方向ごと</option><option value="c">Claude の点が高い順</option><option value="m">あなたが「いい」にした順</option><option value="d">Claude と食い違ったもの</option><option value="u">まだ選んでいないもの</option></select></label>
+<button type="button" class="pri" id="copy">結果をコピー</button><button type="button" id="reset">選んだものを消す</button></div>
 <div class="bygroup">
 BODY
 </div>
@@ -198,47 +200,52 @@ BODY
 </main>
 <script>
 (function () {
-  var KEY = "akari-logo-scores-v1", st = {}, cards = [].slice.call(document.querySelectorAll("figure.card[data-id]"));
+  var KEY = "akari-logo-pick-v2", st = {}, cards = [].slice.call(document.querySelectorAll("figure.card[data-id]")), NAME = { 3: "いい", 2: "ふつう", 1: "なし" };
   try { st = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { st = {}; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
-  var home = cards.map(function (c) { return [c, c.parentNode, c.nextSibling]; });
+  function mine(c) { var v = parseFloat(c.dataset.c); return v >= 7 ? 3 : v >= 5.5 ? 2 : 1; }   /* Claude の点を3段に */
+  var home = cards.map(function (c) { return [c, c.parentNode]; });
   function paint(c) {
-    var id = c.dataset.id, v = st[id], out = c.querySelector("output"), df = c.querySelector(".df"), inp = c.querySelector("input");
-    if (v == null) { out.textContent = "—"; df.textContent = ""; c.classList.remove("rated"); df.className = "df"; return; }
-    inp.value = v; out.textContent = String(v); c.classList.add("rated");
-    var d = v - parseFloat(c.dataset.c); df.textContent = (d > 0 ? "+" : "") + (Math.round(d * 10) / 10); df.className = "df " + (d >= 1 ? "up" : d <= -1 ? "dn" : "");
+    var v = st[c.dataset.id], df = c.querySelector(".df");
+    [].forEach.call(c.querySelectorAll(".bt button"), function (b) { b.setAttribute("aria-pressed", String(v === +b.dataset.v)); });
+    if (v == null) { df.textContent = ""; df.className = "df"; c.classList.remove("rated"); return; }
+    c.classList.add("rated");
+    var m = mine(c); df.textContent = m === v ? "Claude と同じ" : "Claude は「" + NAME[m] + "」"; df.className = "df " + (m === v ? "same" : "diff");
   }
-  function count() { var n = cards.filter(function (c) { return st[c.dataset.id] != null; }).length; document.getElementById("cnt").textContent = "点をつけた数：" + n + " / " + cards.length; }
+  function count() { var n = cards.filter(function (c) { return st[c.dataset.id] != null; }).length; document.getElementById("cnt").textContent = "選んだ数：" + n + " / " + cards.length; }
   cards.forEach(function (c) {
     paint(c);
-    var inp = c.querySelector("input");
-    function set() { st[c.dataset.id] = parseFloat(inp.value); save(); paint(c); count(); }
-    inp.addEventListener("input", set); inp.addEventListener("change", set);
-    inp.addEventListener("pointerdown", function () { if (st[c.dataset.id] == null) setTimeout(set, 0); });
+    c.querySelector(".bt").addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b) return; var v = +b.dataset.v, id = c.dataset.id;
+      if (st[id] === v) delete st[id]; else st[id] = v;
+      save(); paint(c); count();
+    });
   });
   count();
   var sel = document.getElementById("sort"), flat = document.getElementById("flat");
   function sort() {
     var m = sel.value;
-    if (m === "g") { document.body.classList.remove("flat"); home.forEach(function (h) { h[1].insertBefore(h[0], h[2] && h[2].parentNode === h[1] ? h[2] : null); }); home.slice().forEach(function (h) { h[1].appendChild(h[0]); }); return; }
-    var cs = function (c) { return parseFloat(c.dataset.c); }, ms = function (c) { return st[c.dataset.id]; };
-    var list = cards.slice();
+    home.forEach(function (h) { h[1].appendChild(h[0]); });
+    if (m === "g") { document.body.classList.remove("flat"); return; }
+    var cs = function (c) { return parseFloat(c.dataset.c); }, ms = function (c) { return st[c.dataset.id]; }, list = cards.slice();
     if (m === "c") list.sort(function (a, b) { return cs(b) - cs(a); });
-    if (m === "m") list = list.filter(function (c) { return ms(c) != null; }).sort(function (a, b) { return ms(b) - ms(a); });
-    if (m === "d") list = list.filter(function (c) { return ms(c) != null; }).sort(function (a, b) { return Math.abs(ms(b) - cs(b)) - Math.abs(ms(a) - cs(a)); });
+    if (m === "m") list = list.filter(function (c) { return ms(c) != null; }).sort(function (a, b) { return ms(b) - ms(a) || cs(b) - cs(a); });
+    if (m === "d") list = list.filter(function (c) { return ms(c) != null && ms(c) !== mine(c); }).sort(function (a, b) { return Math.abs(ms(b) - mine(b)) - Math.abs(ms(a) - mine(a)); });
     if (m === "u") list = list.filter(function (c) { return ms(c) == null; });
-    home.forEach(function (h) { if (h[0].parentNode === flat) h[1].appendChild(h[0]); });
     list.forEach(function (c) { flat.appendChild(c); }); document.body.classList.add("flat");
   }
   sel.addEventListener("change", sort);
   document.getElementById("copy").addEventListener("click", function () {
-    var b = this, rows = cards.filter(function (c) { return st[c.dataset.id] != null; }).map(function (c) { return c.dataset.id + " " + st[c.dataset.id] + "（Claude " + c.dataset.c + "）"; });
-    var t = "ロゴの採点（" + rows.length + " / " + cards.length + "）\\n" + rows.join("\\n");
+    var b = this, n = 0, t = [3, 2, 1].map(function (v) {
+      var ids = cards.filter(function (c) { return st[c.dataset.id] === v; }).map(function (c) { return c.dataset.id + "(" + c.dataset.c + ")"; }); n += ids.length;
+      return NAME[v] + "（" + ids.length + "）: " + ids.join(" ");
+    }).join("\\n");
+    t = "ロゴの評価（" + n + " / " + cards.length + "。かっこの中は Claude の点）\\n" + t;
     function ok() { b.textContent = "コピーしました"; setTimeout(function () { b.textContent = "結果をコピー"; }, 1600); }
     function fb() { var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); ok(); } catch (e) {} ta.remove(); }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fb); else fb();
   });
-  document.getElementById("reset").addEventListener("click", function () { if (!confirm("つけた点をすべて消します。よろしいですか？")) return; st = {}; save(); cards.forEach(paint); count(); sort(); });
+  document.getElementById("reset").addEventListener("click", function () { if (!confirm("選んだものをすべて消します。よろしいですか？")) return; st = {}; save(); cards.forEach(paint); count(); sort(); });
 })();
 </script>
 </body></html>"""
@@ -254,9 +261,9 @@ if __name__ == '__main__':
             c = SC.get(i, 5)
             body += (f'<figure class="card" data-id="{i}" data-c="{c}">{fn()}<figcaption><b>{i}</b>{d}</figcaption>'
                      f'<div class="sc"><span class="cl" title="Claude の点">Claude <b>{c:g}</b></span>'
-                     f'<label class="me">あなた <output>—</output><input type="range" min="1" max="10" step="0.5" value="5" aria-label="{i} に点をつける（1〜10）"></label>'
-                     f'<span class="df"></span></div></figure>'); n += 1
+                     f'<span class="df"></span>'
+                     f'<span class="bt" role="group" aria-label="{i} の評価"><button type="button" data-v="3" aria-pressed="false">いい</button><button type="button" data-v="2" aria-pressed="false">ふつう</button><button type="button" data-v="1" aria-pressed="false">なし</button></span></div></figure>'); n += 1
         body += '</div>'
-    stamp = 'v20-' + time.strftime('%H%M%S')
+    stamp = 'v21-' + time.strftime('%H%M%S')
     open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('GN', str(len(G))).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
     print(stamp, n)
