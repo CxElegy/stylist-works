@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>AKARI ITO ロゴ：ガラスの質感（three.js）</title><!--v3d-2-->
+<style>
+:root{--bg:#f3eee3;--ink:#111;--mute:#5b5750;--line:#d8d0c2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 14px 60px}h1{font-size:22px;line-height:1.3;margin:0 0 6px}.lead{color:var(--mute);margin:0 0 14px;max-width:50em;font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center}.row b{font-size:12px;min-width:4.5em}
+button{font:inherit;font-size:13px;min-height:40px;padding:0 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;border-radius:0}
+button[aria-pressed="true"]{background:var(--ink);color:#fff}
+#stage{position:relative;width:100%;aspect-ratio:16/9;max-height:76vh;background:#dfe6f6;border:1px solid var(--line);overflow:hidden;touch-action:pan-y}
+#stage canvas{display:block;width:100%;height:100%}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute);pointer-events:none}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}
+@media(min-width:820px){.cmp{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+.cmp figure{margin:0;background:#fff;border:1px solid var(--line);padding:10px}.cmp img{display:block;width:100%;height:auto}.cmp figcaption{font-size:12px;color:var(--mute);margin-top:6px}
+.cmp .tx{background:#fff;border:1px solid var(--line);padding:12px;font-size:13px}.cmp .tx h2{font-size:15px;margin:0 0 6px}.cmp .tx p{margin:0 0 8px}.cmp .tx code{font-size:12px}
+a{color:inherit}
+</style></head><body><main>
+<h1>ロゴにガラスの質感（three.js で立体にして、光を通す）</h1>
+<p class="lead">平面の重ねではなく、ロゴを本当に厚みのある立体にして、後ろの景色が曲がって透ける材質を当てています。指（マウス）を動かすと向きが少し変わり、透け方と光り方が変わります。下に、手本（小红书「设计师词典 25」）と、何をどう設定したかを並べています。<a href="logo.html">ロゴ案の一覧へ戻る</a></p>
+<div class="row" id="r-mat"><b>質感</b></div>
+<div class="row" id="r-logo"><b>ロゴ</b></div>
+<div class="row" id="r-bg"><b>後ろ</b></div>
+<div id="stage"><p id="msg">読みこみ中…</p></div>
+<div class="cmp"><figure><img id="ref" alt="手本"><figcaption>手本（参考）：小红书「设计师词典 25｜透明与半透明质感」</figcaption></figure>
+<div class="tx"><h2 id="t-name"></h2><p id="t-how"></p><p id="t-gap"></p></div></div>
+</main>
+<script src="data/logo3d.js"></script>
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { SVGLoader } from "./assets/vendor/three/addons/SVGLoader.js";
+import { RoomEnvironment } from "./assets/vendor/three/addons/RoomEnvironment.js";
+
+const stage = document.getElementById("stage"), msg = document.getElementById("msg");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const q = new URLSearchParams(location.search);
+
+/* 質感：three.js の MeshPhysicalMaterial。transmission＝光を通す、thickness＝中を進む厚み（屈折の強さ）、ior＝屈折率、
+   roughness＝表面のざらつき（すりガラス）、attenuation＝中で色がつく、dispersion＝色が分かれる、iridescence＝虹色の膜、clearcoat＝表面のつや */
+const MATS = {
+  transparent: { name: "Transparent｜透明", ref: "transparent", bevel: [.05, .05, 3], depth: .5,
+    p: { transmission: 1, roughness: 0, ior: 1.5, thickness: 1.6, clearcoat: .6, clearcoatRoughness: 0, attenuationColor: 0xbcd6ff, attenuationDistance: 3.2, specularIntensity: .7 },
+    how: "ロゴを厚さのある板にして、角を細く面取り。光をすべて通し（transmission 1）、屈折率 1.5（ガラス）。面取りの所で後ろの景色が強く曲がるので、手本の「ふちの帯」が自然に出ます。",
+    gap: "手本との差：角の星形の強い光（撮影の照明）は無い。細い字（AKARI の細い線）は厚みが足りず、ガラスに見えにくい。" },
+  translucent: { name: "Translucent｜半透明", ref: "translucent", bevel: [.03, .03, 2], depth: .35,
+    p: { transmission: .92, roughness: .32, ior: 1.3, thickness: .8, color: 0xbcd0ff, attenuationColor: 0x7f9fe8, attenuationDistance: 1.4, clearcoat: .2 },
+    how: "うすい青の色をつけ、表面を少しざらつかせて（roughness 0.32）、後ろがぼんやり透けるように。",
+    gap: "手本との差：手本は色の面が何枚も重なる平面の表現。こちらは1枚の色つきガラス。" },
+  frosted: { name: "Frosted｜すりガラス", ref: "frosted", bevel: [.04, .04, 3], depth: .4,
+    p: { transmission: 1, roughness: .62, ior: 1.45, thickness: 1.2, color: 0xffffff, attenuationColor: 0xffffff, attenuationDistance: 9, clearcoat: 0 },
+    how: "光は通すが、表面を強くざらつかせる（roughness 0.62）。後ろの色だけがにじんで見えます。",
+    gap: "手本との差：手本は「ぼかした板の上に白い字」。こちらは字そのものがすりガラス。板は置いていない。" },
+  acrylic: { name: "Acrylic｜アクリル", ref: "acrylic", bevel: [.06, .06, 4], depth: 1.25,
+    p: { transmission: 1, roughness: 0, ior: 1.49, thickness: 3.2, clearcoat: .7, clearcoatRoughness: 0, attenuationColor: 0xa9d2ff, attenuationDistance: 2.6, specularIntensity: .8 },
+    how: "透明と同じ材質で、厚みを 2.5 倍に（アクリルの切り文字）。横から厚みが見え、中で景色が大きくずれます。",
+    gap: "手本との差：手本はふちがもっと丸く、ふちに白い光の線が何本も入る。こちらは光の線が少ない。" },
+  resin: { name: "Resin｜樹脂", ref: "resin", bevel: [.2, .17, 10], depth: .5, grad: [0xffa02a, 0xfff6e6, 0x5fb4f2],
+    p: { transmission: 1, roughness: .02, ior: 1.42, thickness: 2.4, clearcoat: 1, clearcoatRoughness: .02, attenuationColor: 0xffe9c4, attenuationDistance: 3.5, specularIntensity: 1 },
+    how: "角を大きく丸めて（面取りを 10 段）ぷっくりした形に。字の左から右へ、琥珀色 → 白 → 水色の色を中に入れ、表面に強いつや（clearcoat 1）。",
+    gap: "手本との差：手本は色が液体のように流れ、泡が入る。こちらはなめらかな色の移り変わりで、泡は無い。" },
+  refraction: { name: "Refraction｜屈折", ref: "refraction", flat: true, sphere: true, bevel: [0, 0, 1], depth: .02,
+    p: {},
+    how: "黒い平らなロゴの前に、透明な玉（屈折率 1.5、厚み＝玉の直径）を置く。玉を通った所だけ、字と方眼が曲がって見えます。玉は指についてきます。",
+    gap: "手本との差：手本は玉が横長で、ふちに向かってもっと強く曲がり、色のずれ（青と赤）がある。three.js の屈折は画面をずらす近似なので、ふちの曲がりが弱い。" },
+  prismatic: { name: "Prismatic｜プリズム", ref: "prismatic", bevel: [.07, .07, 3], depth: .7,
+    p: { transmission: 1, roughness: 0, ior: 1.75, thickness: 3.4, dispersion: 14, iridescence: 1, iridescenceIOR: 1.6, iridescenceThicknessRange: [180, 900], clearcoat: .6, attenuationColor: 0xffffff, attenuationDistance: 9, specularIntensity: 1 },
+    how: "屈折率を上げ、色ごとに曲がり方を変える（dispersion 9）＋表面に虹色の膜（iridescence）。ふちや角で、後ろの景色が虹色に分かれます。",
+    gap: "手本との差：手本は字の面全体が強い虹色。こちらは角とふちが中心で、面の中は透明に近い。" }
+};
+const LOGOS = { N1: "N1（2行）", I1: "I1 太い小文字", P1: "P1 丸い小文字", H3: "H3 題字", G7: "G7 面で塗った形" };
+const BGS = { blobs: "色の面", photo: "写真", grid: "方眼", pattern: "地紋" };
+let mat = MATS[q.get("m")] ? q.get("m") : "transparent", logo = LOGOS[q.get("l")] ? q.get("l") : "I1", bg = BGS[q.get("b")] ? q.get("b") : "blobs";
+
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, preserveDrawingBuffer: true }); }
+catch (e) { msg.textContent = "この端末では 3D（WebGL）が使えないため、表示できません。"; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05; renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.appendChild(renderer.domElement);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 16 / 9, .1, 100); cam.position.set(0, 0, 13.5);
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .42;
+const key = new THREE.DirectionalLight(0xffffff, 3.2); key.position.set(-4, 6, 8); scene.add(key);
+const rim = new THREE.DirectionalLight(0xbfd4ff, 1.4); rim.position.set(6, -2, 4); scene.add(rim);
+
+/* 後ろの景色：絵を描いた板（光を通す材質は、この板が曲がって見える） */
+const bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(34, 19.2), new THREE.MeshBasicMaterial({ toneMapped: false })); bgMesh.position.z = -3.2; scene.add(bgMesh);
+function canvasTex(draw) { const c = document.createElement("canvas"); c.width = 1600; c.height = 900; draw(c.getContext("2d"), c.width, c.height); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+function blob(g, x, y, r, col) { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(.98, col); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+const BGT = {
+  blobs: () => canvasTex((g, w, h) => { const l = g.createLinearGradient(0, 0, w, h); l.addColorStop(0, "#d9e2f6"); l.addColorStop(1, "#b9c6ea"); g.fillStyle = l; g.fillRect(0, 0, w, h);
+    blob(g, w * .3, h * .56, h * .36, "#7f97d4"); blob(g, w * .72, h * .36, h * .3, "#c7b6ea"); blob(g, w * .58, h * .78, h * .2, "#f2a9b8"); blob(g, w * .16, h * .2, h * .14, "#8fd3e8");
+    g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 3; g.beginPath(); g.moveTo(0, h * .9); g.lineTo(w, h * .2); g.stroke(); }),
+  grid: () => canvasTex((g, w, h) => { g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.strokeStyle = "#bdbdbd"; g.lineWidth = 1.5; for (let x = 0; x < w; x += 44) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y < h; y += 44) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    g.fillStyle = "#19c8ff"; g.fillRect(w * .62, h * .08, w * .3, 14); g.fillStyle = "#ff3fb4"; g.fillRect(w * .62, h * .08 + 18, w * .3, 14); g.fillStyle = "#ffe14a"; g.fillRect(w * .62, h * .08 + 36, w * .3, 14); }),
+  pattern: () => canvasTex((g, w, h) => { g.fillStyle = "#f3f0e9"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(107,95,74,.34)"; g.lineWidth = 1.6; const R = 46;
+    for (let row = 0, y = 0; y < h + R; y += R / 2, row++) for (let x = (row % 2 ? R : 0) - R; x < w + R; x += R * 2) for (let r = R; r > 8; r -= 11) { g.beginPath(); g.arc(x, y, r, Math.PI, 0); g.stroke(); } }),
+  photo: () => { const t = new THREE.TextureLoader().load("images/tumblr/01-uniqlo-01.jpg", (tx) => { const im = tx.image, a = im.width / im.height, pa = 34 / 19.2; tx.repeat.set(1, a / pa); tx.offset.set(0, (1 - a / pa) * .62); render(); }); t.colorSpace = THREE.SRGBColorSpace; return t; }
+};
+const bgCache = {};
+function setBg() { bgCache[bg] = bgCache[bg] || BGT[bg](); bgMesh.material.map = bgCache[bg]; bgMesh.material.needsUpdate = true; }
+
+/* ロゴの形 → 立体 */
+const group = new THREE.Group(); scene.add(group);
+let mesh = null, ball = null;
+function build() {
+  if (mesh) { group.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); mesh = null; }
+  if (ball) { scene.remove(ball); ball.geometry.dispose(); ball.material.dispose(); ball = null; }
+  const M = MATS[mat], data = new SVGLoader().parse(window.LOGO3D[logo]), shapes = [];
+  data.paths.forEach((p) => SVGLoader.createShapes(p).forEach((s) => shapes.push(s)));
+  /* 大きさをそろえる：幅 10（2行のものは高さ 5.6 まで） */
+  const flat = new THREE.ShapeGeometry(shapes); flat.computeBoundingBox(); const bb = flat.boundingBox, w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y; flat.dispose();
+  const k = Math.min(10.5 / w, 5.6 / h), thin = logo === "N1" || logo === "H3" ? .45 : 1;
+  const geo = new THREE.ExtrudeGeometry(shapes, { depth: M.depth / k, curveSegments: 16, bevelEnabled: M.bevel[0] > 0, bevelThickness: M.bevel[0] * thin / k, bevelSize: M.bevel[1] * thin / k, bevelSegments: M.bevel[2] });
+  geo.translate(-(bb.min.x + w / 2), -(bb.min.y + h / 2), -M.depth / k / 2); geo.scale(k, -k, k); geo.computeVertexNormals();
+  /* scale(…,-k,…) で面の向きが裏返るので、三角形の順番を戻す */
+  const pos = geo.attributes.position, idx = geo.index; if (idx) { const a = idx.array; for (let i = 0; i < a.length; i += 3) { const t = a[i]; a[i] = a[i + 2]; a[i + 2] = t; } } else { const a = pos.array, n = geo.attributes.normal.array, u = geo.attributes.uv ? geo.attributes.uv.array : null; for (let i = 0; i < a.length; i += 9) { for (let j = 0; j < 3; j++) { let t = a[i + j]; a[i + j] = a[i + 6 + j]; a[i + 6 + j] = t; } if (u) { const o = i / 3 * 2; for (let j = 0; j < 2; j++) { let t = u[o + j]; u[o + j] = u[o + 4 + j]; u[o + 4 + j] = t; } } } }
+  geo.computeVertexNormals();
+  let material;
+  if (M.flat) material = new THREE.MeshBasicMaterial({ color: 0x0d0d0d });
+  else {
+    material = new THREE.MeshPhysicalMaterial(Object.assign({ color: 0xffffff, metalness: 0, side: THREE.FrontSide }, M.p));
+    if (M.grad) { const c = new Float32Array(pos.count * 3), cs = M.grad.map((x) => new THREE.Color(x)), tmp = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) { let t = (pos.getX(i) + 5.25) / 10.5 + .12 * Math.sin(pos.getY(i) * 1.7); t = Math.min(1, Math.max(0, t)); if (t < .5) tmp.lerpColors(cs[0], cs[1], t * 2); else tmp.lerpColors(cs[1], cs[2], (t - .5) * 2); c[i * 3] = tmp.r; c[i * 3 + 1] = tmp.g; c[i * 3 + 2] = tmp.b; }
+      geo.setAttribute("color", new THREE.BufferAttribute(c, 3)); material.vertexColors = true; }
+  }
+  mesh = new THREE.Mesh(geo, material); group.add(mesh);
+  if (M.sphere) { ball = new THREE.Mesh(new THREE.SphereGeometry(2.3, 64, 48), new THREE.MeshPhysicalMaterial({ transmission: 1, roughness: 0, ior: 1.5, thickness: 4.2, clearcoat: 1, clearcoatRoughness: 0, dispersion: 3, color: 0xffffff })); ball.scale.set(1.25, 1, 1); ball.position.set(1.2, 0, 2.6); scene.add(ball); }
+  document.getElementById("ref").src = "images/ref/glass/" + M.ref + ".jpg"; document.getElementById("t-name").textContent = M.name; document.getElementById("t-how").textContent = "やり方：" + M.how; document.getElementById("t-gap").textContent = M.gap;
+  if (mat === "refraction" && bg !== "grid") { bg = "grid"; setBg(); sync(); }
+}
+
+/* 操作 */
+function row(id, obj, get, set) { const r = document.getElementById(id), bs = {}; Object.keys(obj).forEach((k) => { const b = document.createElement("button"); b.type = "button"; b.textContent = obj[k].name || obj[k]; b.addEventListener("click", () => { set(k); sync(); }); r.appendChild(b); bs[k] = b; }); return () => Object.keys(bs).forEach((k) => bs[k].setAttribute("aria-pressed", String(k === get()))); }
+const syncs = [row("r-mat", MATS, () => mat, (k) => { mat = k; build(); }), row("r-logo", LOGOS, () => logo, (k) => { logo = k; build(); }), row("r-bg", BGS, () => bg, (k) => { bg = k; setBg(); })];
+function sync() { syncs.forEach((f) => f()); try { history.replaceState(null, "", "?m=" + mat + "&l=" + logo + "&b=" + bg); } catch (e) {} render(); }
+
+let tx = 0, ty = 0, cx = 0, cy = 0, t0 = performance.now(), fixed = q.get("t");
+function size() { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.position.z = cam.aspect < 1.2 ? 13.5 * 1.25 / cam.aspect * .78 : 13.5; cam.updateProjectionMatrix(); render(); }
+function render() { renderer.render(scene, cam); }
+function frame(now) {
+  const t = fixed != null ? +fixed : (now - t0) / 1000;
+  cx += (tx - cx) * .08; cy += (ty - cy) * .08;
+  const sway = calm ? 0 : Math.sin(t * .6) * .16;
+  group.rotation.y = cx * .5 + sway; group.rotation.x = cy * .28 + (calm ? 0 : Math.sin(t * .43) * .05);
+  if (ball) { ball.position.x = 1.2 + cx * 4.2 + (calm ? 0 : Math.sin(t * .5) * .8); ball.position.y = -cy * 1.6; }
+  render(); if (fixed == null) requestAnimationFrame(frame);
+}
+stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1; });
+stage.addEventListener("pointerleave", () => { tx = 0; ty = 0; });
+addEventListener("resize", size);
+setBg(); build(); sync(); size(); msg.remove(); window.__ready = true; requestAnimationFrame(frame);
+</script>
+</body></html>
