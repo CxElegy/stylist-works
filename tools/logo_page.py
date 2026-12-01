@@ -177,6 +177,19 @@ GLASS = [('T1', 'N1（2行）・透明', lambda: GL.glass(X.locked(), .024)),
          ('T18', 'W1 ステンシル・とても太い', lambda: GL.glass(M.stencil('AKARI ITO', font='abril-fatface', r=13, ls=50), .07))]
 SC.update({f'T{k}': v for k, v in zip(range(1, 19), [8, 7, 6.5, 7.5, 7, 7, 6.5, 7, 6.5, 6.5, 6.5, 6, 5.5, 6, 6.5, 6.5, 6, 6.5])})
 
+FXN = {'transparent': ('Transparent｜透明', '面はほぼ透明、ふちの内側に線で区切った帯、角が光る'), 'translucent': ('Translucent｜半透明', 'うすい色の面が重なって、後ろがやわらかく透ける'),
+       'frosted': ('Frosted｜すりガラス', 'ぼかした背景の上の、やわらかい白い字'), 'acrylic': ('Acrylic｜アクリル', '透明な厚みのある板。ふちが光り、横に厚みが見える'),
+       'resin': ('Resin｜樹脂', '丸くつやのある字の中に、琥珀色と水色が溶けている'), 'refraction': ('Refraction｜屈折', '黒い字の上に透明な玉。中の字と方眼が曲がって見える'), 'prismatic': ('Prismatic｜プリズム', '字が虹色に分かれた光で塗られている')}
+FXD = {'transparent': 'ふちの帯と白い線は出せた。手本は角に強い星形の光があり、面の中に後ろの円がはっきり透ける。こちらは面が白っぽく、光が弱い。',
+       'translucent': '色の重なりは近い。手本は字が太い細身のゴシックで、色の面どうしの境がはっきりしている。こちらは境がぼんやり。',
+       'frosted': 'いちばん近い。手本は字そのものもふちが少しにじむ。板の表面のざらつきはこちらが弱い。',
+       'acrylic': '差が大きい。手本は本物の 3D で、ふちの丸みと中の屈折がある。こちらは線をずらして厚みに見せているだけ。',
+       'resin': '差が大きい。手本は字の中で色が液体のように流れ、泡や強いつやがある。こちらはなめらかな色の移り変わりだけ。',
+       'refraction': '玉の中で曲がる考え方は同じ。手本は球のふちに向かって強く曲がり、玉に映りこみがある。こちらは曲がり方が不規則で、玉の立体感が弱い。',
+       'prismatic': '虹色で塗る点は同じ。手本は色の境が斜めの鋭い帯で、暗い紺がしっかり入る。こちらはなめらかな帯で、後ろの光の筋も単純。'}
+FXL = [('N1', lambda: X.locked(), .024), ('I1', lambda: X.mast(PP(), 'akari ito', -50), .08), ('H3', lambda: X.mast(BM(900), 'AKARI ITO', -90, sy=1.35), .07), ('G7', lambda: GEO.two_rows('sh', gap=22, lead=40), .04)]
+FXS = dict(transparent=[7.5, 6, 6.5, 6.5], translucent=[6.5, 6.5, 6, 6], frosted=[7.5, 7.5, 7, 7], acrylic=[6, 5.5, 5.5, 5.5], resin=[5.5, 6, 5.5, 5], refraction=[6, 6.5, 5.5, 5.5], prismatic=[5.5, 6, 5.5, 5.5])
+
 TODO = ['D〜F・K〜M は土台の筆記体の形がほぼそのまま（足したのは下線・尾・輪）。選ばれたら字そのものを描き直す',
         'O（全部自分で描いた字）はまだ粗い：足の太さの移り変わり、字の間、O の形']
 
@@ -204,7 +217,9 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 #bar select,#bar button{font:inherit;min-height:40px;padding:0 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:0}
 #bar button.pri{background:var(--ink);color:#fff}#bar .cnt{margin-right:auto}
 #flat{display:none}body.flat #flat{display:grid}body.flat .bygroup{display:none}
-.card.gl svg{height:150px;background:radial-gradient(34% 62% at 22% 56%,#8ea3d6 0,#8ea3d6 99%,transparent 100%),radial-gradient(60% 90% at 78% 40%,#c9bfe9 0,transparent 70%),linear-gradient(135deg,#cfd9f1,#aebde3)}
+.card.gl svg{height:170px}
+.fxs .orig{margin:0 0 8px;background:#fff;border:1px solid var(--line);padding:10px;max-width:560px}.fxs .orig img{display:block;width:100%;height:auto}.fxs .orig figcaption{margin-top:6px;font-size:12px;color:var(--mute)}.fxs .orig figcaption b{color:var(--ink);margin-right:8px}
+.fxs .gap{font-size:13px;margin:0 0 10px;max-width:52em}.fxs .gap b{margin-right:8px}
 #tabs{display:flex;gap:0;margin:14px 0 4px;border-bottom:2px solid var(--ink)}
 #tabs button{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-bottom:0;background:#fff;color:var(--ink);cursor:pointer;margin-right:6px}
 #tabs button[aria-selected="true"]{background:var(--ink);color:#fff}
@@ -212,16 +227,16 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 .rub{font-size:13px;color:var(--mute);max-width:52em;margin:0 0 10px}
 .todo{margin:8px 0 0;padding-left:1.3em;font-size:13px}.src{margin-top:28px;font-size:12px;color:var(--mute)}
 </style></head><body><main>
-<h1>AKARI ITO ロゴ案（第22案・ガラスの質感のタブを追加）</h1>
+<h1>AKARI ITO ロゴ案（第23案・質感7種類（手本と見比べ））</h1>
 <p class="lead">GN の方向、NUM案。新しい H・I・P の組（雑誌の題字ふう・かわいい丸い字）をいちばん上に置きました。いらない番号を言ってもらえれば消します。気になる番号を教えてください（例：「A1 と C2」）。選んだ方向を作りこみます。<!--STAMP--></p>
 <p class="rub">点のつけかた（Claude）：10点満点。「ファッションとしての格」を、①ひと目で設計したと分かる ②スタイリストに合う品がある ③全体がひとつの形にまとまっている ④小さくしても読める、の4つで見ています。各ロゴの下の3つのボタン（いい／ふつう／なし）で選んでください（この端末に保存されます。もう一度押すと取り消し）。Claude の点は 7 以上を「いい」、5.5〜6.5 を「ふつう」、5 以下を「なし」として、あなたの選び方と比べます。終わったら「結果をコピー」で会話に貼ってください。</p>
 <div id="bar"><span class="cnt" id="cnt"></span>
 <label>並べ方 <select id="sort"><option value="g">方向ごと</option><option value="c">Claude の点が高い順</option><option value="m">あなたが「いい」にした順</option><option value="d">Claude と食い違ったもの</option><option value="u">まだ選んでいないもの</option></select></label>
 <button type="button" class="pri" id="copy">結果をコピー</button><button type="button" id="reset">選んだものを消す</button></div>
-<div id="tabs" role="tablist"><button type="button" role="tab" id="tab-n" aria-selected="true">ロゴ案</button><button type="button" role="tab" id="tab-g" aria-selected="false">ガラスの質感（太い字）</button></div>
+<div id="tabs" role="tablist"><button type="button" role="tab" id="tab-n" aria-selected="true">ロゴ案</button><button type="button" role="tab" id="tab-g" aria-selected="false">質感7種類（太い字）</button></div>
 <div id="glasswrap">
-<p class="rub">太い字のロゴに、透明なガラスの質感をつけた版です。手本は小红书「设计师词典 25｜透明与半透明质感」の表紙の A：面はほぼ透明で後ろが見え、ふちの内側に線で区切られた帯があり、角が白く光ります。後ろが透けるのを見せるため、ここだけ色のついた背景にしています。T1〜T3 は同じロゴ（N1）で質感を3種類。</p>
-<div class="grid" id="glass">GLASSBODY</div>
+<p class="rub">手本の7種類の質感を、太い字のロゴ4つ（N1・I1・H3・G7）につけました。各質感のいちばん上が手本（参考）、その下が、その質感を再現したロゴです。「手本とのちがい」に、並べて見比べて足りない所を書いています。</p>
+GLASSBODY
 </div>
 <div class="bygroup">
 BODY
@@ -301,13 +316,19 @@ if __name__ == '__main__':
                      f'<span class="bt" role="group" aria-label="{i} の評価"><button type="button" data-v="3" aria-pressed="false">いい</button><button type="button" data-v="2" aria-pressed="false">ふつう</button><button type="button" data-v="1" aria-pressed="false">なし</button></span></div></figure>'); n += 1
         body += '</div>'
     gbody = ''
-    for i, d, fn in GLASS:
-        try: sv = fn()
-        except Exception as e: print(i, 'ERR', repr(e)); continue
-        c = SC.get(i, 6)
-        gbody += (f'<figure class="card gl" data-id="{i}" data-c="{c}">{sv}<figcaption><b>{i}</b>{d}</figcaption>'
-                  f'<div class="sc"><span class="cl" title="Claude の点">Claude <b>{c:g}</b></span><span class="df"></span>'
-                  f'<span class="bt" role="group" aria-label="{i} の評価"><button type="button" data-v="3" aria-pressed="false">いい</button><button type="button" data-v="2" aria-pressed="false">ふつう</button><button type="button" data-v="1" aria-pressed="false">なし</button></span></div></figure>'); n += 1
-    stamp = 'v22-' + time.strftime('%H%M%S')
+    for kind in GL.KINDS:
+        nm, how = FXN[kind]
+        gbody += (f'<section class="fxs"><h2>{nm}</h2><p class="ref">{how}</p>'
+                  f'<figure class="orig"><img src="images/ref/glass/{kind}.jpg" alt="手本：{nm}" loading="lazy"><figcaption><b>手本</b>小红书「设计师词典 25｜透明与半透明质感」より</figcaption></figure>'
+                  f'<p class="gap"><b>手本とのちがい</b>{FXD[kind]}</p><div class="grid">')
+        for j, (lid, fn, bev) in enumerate(FXL):
+            i = f'{kind[:3].upper()}-{lid}'; c = FXS[kind][j]
+            try: sv = GL.fx(fn(), kind, bev)
+            except Exception as e: print(i, 'ERR', repr(e)); continue
+            gbody += (f'<figure class="card gl" data-id="{i}" data-c="{c}">{sv}<figcaption><b>{i}</b>{lid} にこの質感</figcaption>'
+                      f'<div class="sc"><span class="cl" title="Claude の点">Claude <b>{c:g}</b></span><span class="df"></span>'
+                      f'<span class="bt" role="group" aria-label="{i} の評価"><button type="button" data-v="3" aria-pressed="false">いい</button><button type="button" data-v="2" aria-pressed="false">ふつう</button><button type="button" data-v="1" aria-pressed="false">なし</button></span></div></figure>'); n += 1
+        gbody += '</div></section>'
+    stamp = 'v23-' + time.strftime('%H%M%S')
     open('logo.html', 'w').write(PAGE.replace('STAMP', stamp).replace('NUM', str(n)).replace('GN', str(len(G))).replace('GLASSBODY', gbody).replace('BODY', body).replace('TODO', ''.join(f'<li>{t}</li>' for t in TODO)))
     print(stamp, n)
