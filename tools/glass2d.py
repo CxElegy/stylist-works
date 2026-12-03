@@ -12,7 +12,7 @@ import lettering_x as X, lettering_more as M
 def polys(svg):
     """SVG（path transform="translate(a,b) scale(c,d)"）→ 輪郭の折れ線（y 下向き）と viewBox"""
     vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', svg).group(1).split()]; out = []
-    for m in re.finditer(r'<path transform="translate\(([-\d.]+),([-\d.]+)\) scale\(([-\d.]+),([-\d.]+)\)" d="([^"]+)"', svg):
+    for m in re.finditer(r'<path transform="translate\(([-\d.]+),([-\d.]+)\)(?: rotate\([^)]*\))? scale\(([-\d.]+),([-\d.]+)\)" d="([^"]+)"', svg):
         tx, ty, sx, sy = map(float, m.groups()[:4])
         for pl in M.flat(m.group(5), n=6):
             pts = [(tx + x * sx, ty + y * sy) for x, y in pl]
@@ -101,3 +101,78 @@ def glass(svg=None, depth=.012, seed=7, uid='g'):
 
 if __name__ == '__main__':
     s = glass(); open(sys.argv[1] if len(sys.argv) > 1 else 'assets/logo/n1-glass.svg', 'w').write(s); print(len(s))
+
+# ================= ほかの質感（第30案）：手本を拡大して部品を数えてから作る =================
+def _base(svg):
+    vb, P = polys(svg); x0, y0, W, H = vb; return vb, P, ''.join(D(p) for p in P)
+
+def _wrap(vb, defs, body, pad=.1):
+    x0, y0, W, H = vb; p = H * pad
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0 - p:.0f} {y0 - p:.0f} {W + 2 * p:.0f} {H + 2 * p:.0f}" role="img" aria-label="AKARI ITO"><defs>{defs}</defs>{body}</svg>'
+
+def acrylic(svg=None, uid='ac', band=.009):
+    """手本 Acrylic：角の丸い透明な板。①外の白いふち線 ②内側にもう1本の白い線（ふちの丸みの内がわ）③その間の帯は少し白い
+    ④ふちに沿って、とぎれとぎれの強い光（点線のように）⑤面はほぼ透明で、上から下へうすい白 ⑥下に青い影と映りこみ"""
+    svg = svg or X.locked(); vb, P, d = _base(svg); x0, y0, W, H = vb; w = H * band; hair = H * .0018; sh = H * .02
+    defs = (f'<clipPath id="{uid}c"><path d="{d}"/></clipPath>'
+            f'<linearGradient id="{uid}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>'
+            f'<filter id="{uid}b" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="{sh * .8:.1f}"/></filter><filter id="{uid}g" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="{hair * 1.6:.1f}"/></filter>')
+    dash1 = f'{H * .05:.0f} {H * .035:.0f} {H * .012:.0f} {H * .06:.0f} {H * .09:.0f} {H * .04:.0f}'; dash2 = f'{H * .006:.0f} {H * .022:.0f}'
+    body = (f'<path d="{d}" fill="#2a56a8" fill-opacity=".35" transform="translate(0,{sh * 1.8:.0f})" filter="url(#{uid}b)"/>'
+            f'<path d="{d}" fill="url(#{uid}f)"/>'
+            f'<g clip-path="url(#{uid}c)" fill="none" stroke-linejoin="round">'
+            f'<path d="{d}" stroke="#fff" stroke-opacity=".9" stroke-width="{2 * (w + hair * .9):.1f}"/>'                      # ② 内の線
+            f'<path d="{d}" stroke="#3f6fc0" stroke-opacity=".5" stroke-width="{2 * w:.1f}"/>'
+            f'<path d="{d}" stroke="#eaf2ff" stroke-opacity=".5" stroke-width="{2 * w * .5:.1f}"/></g>'                         # ③ 帯（外がわは少し青い＝厚みの色）
+            f'<path d="{d}" fill="none" stroke="#fff" stroke-width="{hair * 2:.1f}" stroke-linejoin="round"/>'                     # ① 外の線
+            f'<g clip-path="url(#{uid}c)" fill="none" stroke="#fff" stroke-linecap="round" filter="url(#{uid}g)">'
+            f'<path d="{d}" stroke-width="{w * 1.1:.1f}" stroke-dasharray="{dash1}" stroke-opacity=".95"/>'                       # ④ とぎれる光
+            f'<path d="{d}" stroke-width="{w * .9:.1f}" stroke-dasharray="{dash2}" stroke-dashoffset="{H * .03:.0f}" stroke-opacity=".8"/></g>')
+    return _wrap(vb, defs, body)
+
+def prismatic(svg=None, uid='pr', seed=3):
+    """手本 Prismatic：①字は不透明で、濃い紺が土台 ②そこへ虹の帯が、鋭い境目の「扇」になって何本も差す（赤→橙→黄→緑→青）
+    ③扇は向きがばらばらで、白く飛んだ芯がある ④紺の所と虹の所がはっきり分かれる ⑤細い白いふち"""
+    svg = svg or X.locked(); vb, P, d = _base(svg); x0, y0, W, H = vb; rnd = random.Random(seed); hair = H * .0018
+    spec = ['#e8338f', '#ff5a36', '#ffb62a', '#f4ee4a', '#4fe08a', '#19c6d8', '#3a6cf0']
+    defs = f'<clipPath id="{uid}c"><path d="{d}"/></clipPath><filter id="{uid}s" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="{H * .004:.1f}"/></filter>'
+    defs += f'<linearGradient id="{uid}n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#232a78"/><stop offset=".5" stop-color="#3449b8"/><stop offset="1" stop-color="#1c2466"/></linearGradient>'
+    fans = ''
+    for k in range(7):
+        ox = x0 + W * rnd.uniform(-.1, 1.1); oy = y0 + H * (rnd.choice([-.5, 1.5])); a0 = math.atan2(y0 + H * .5 - oy, x0 + W * rnd.uniform(.05, .95) - ox); spread = rnd.uniform(.05, .11); R = H * 3
+        order = spec if rnd.random() < .5 else spec[::-1]; n = len(order)
+        for j, c in enumerate(order):
+            a1 = a0 + spread * (j / n - .5) * 2; a2 = a0 + spread * ((j + 1) / n - .5) * 2
+            fans += f'<path d="M{ox:.0f},{oy:.0f}L{ox + R * math.cos(a1):.0f},{oy + R * math.sin(a1):.0f}L{ox + R * math.cos(a2):.0f},{oy + R * math.sin(a2):.0f}Z" fill="{c}" fill-opacity="{.92 if k % 3 else .7}"/>'
+        am = a0 + spread * rnd.uniform(-.2, .2)
+        fans += f'<path d="M{ox:.0f},{oy:.0f}L{ox + R * math.cos(am - .006):.0f},{oy + R * math.sin(am - .006):.0f}L{ox + R * math.cos(am + .006):.0f},{oy + R * math.sin(am + .006):.0f}Z" fill="#fff" fill-opacity=".85"/>'
+    body = (f'<path d="{d}" fill="#3b2f9a" fill-opacity=".28" transform="translate({H * .006:.0f},{H * .02:.0f})" filter="url(#{uid}s)"/>'
+            f'<path d="{d}" fill="url(#{uid}n)"/><g clip-path="url(#{uid}c)"><g filter="url(#{uid}s)">{fans}</g></g>'
+            f'<path d="{d}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="{hair * 1.3:.1f}" stroke-linejoin="round"/>')
+    return _wrap(vb, defs, body)
+
+def resin(svg=None, uid='re', seed=5):
+    """手本 Resin：①ぷっくり丸い（ふちへ向かって暗く、内側に白い光の輪）②中に琥珀色と水色の液体が、はっきりした渦の形で入っている（透明な所も残る）
+    ③小さな泡 ④大きな白いつやの点 ⑤細い外の線は暖かい色 ⑥下にやわらかい影"""
+    svg = svg or X.mast(X.FL('nunito', 900), 'akari ito', -30); vb, P, d = _base(svg); x0, y0, W, H = vb; rnd = random.Random(seed); hair = H * .004; r = H * .05
+    bf = 1.1 / H
+    defs = (f'<clipPath id="{uid}c"><path d="{d}"/></clipPath>'
+            # ② 渦：ノイズを 3 色（琥珀・透明・水色）に段で分ける
+            f'<filter id="{uid}sw" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="{bf:.5f} {bf * 1.7:.5f}" numOctaves="2" seed="{seed}" result="n"/>'
+            f'<feColorMatrix in="n" type="matrix" values="3.4 0 0 0 -1.2  3.4 0 0 0 -1.2  3.4 0 0 0 -1.2  0 0 0 0 1"/>'
+            f'<feComponentTransfer><feFuncR type="discrete" tableValues=".96 .99 1 .98 .62 .36"/><feFuncG type="discrete" tableValues=".60 .78 .97 .96 .80 .66"/><feFuncB type="discrete" tableValues=".10 .36 .90 .97 .95 .90"/><feFuncA type="discrete" tableValues="1"/></feComponentTransfer><feGaussianBlur stdDeviation="{H * .006:.1f}"/></filter>'
+            # ① ぷっくり：ぼかした字の形に光を当てる
+            f'<filter id="{uid}pf" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="{r * .5:.1f}" result="b"/>'
+            f'<feSpecularLighting in="b" surfaceScale="{r * .9:.1f}" specularConstant="1.6" specularExponent="22" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="52"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in"/></filter>'
+            f'<filter id="{uid}in" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="{r * .22:.1f}"/></filter><filter id="{uid}sh" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="{r * .5:.1f}"/></filter>')
+    bub = ''
+    for _ in range(26):
+        bx = x0 + W * rnd.random(); by = y0 + H * rnd.random(); br = H * rnd.uniform(.008, .028)
+        bub += f'<circle cx="{bx:.0f}" cy="{by:.0f}" r="{br:.0f}" fill="#fff" fill-opacity=".22" stroke="#fff" stroke-opacity=".8" stroke-width="{hair * .5:.1f}"/><circle cx="{bx - br * .3:.0f}" cy="{by - br * .35:.0f}" r="{br * .25:.0f}" fill="#fff"/>'
+    body = (f'<path d="{d}" fill="#b4691c" fill-opacity=".32" transform="translate({r * .15:.0f},{r * .7:.0f})" filter="url(#{uid}sh)"/>'
+            f'<g clip-path="url(#{uid}c)"><rect x="{x0:.0f}" y="{y0:.0f}" width="{W:.0f}" height="{H:.0f}" filter="url(#{uid}sw)"/>{bub}'
+            f'<g fill="none" filter="url(#{uid}in)"><path d="{d}" stroke="#8a4a10" stroke-opacity=".5" stroke-width="{r * 1.1:.1f}"/></g>'            # ふちへ向かって暗く
+            f'<g fill="none" filter="url(#{uid}in)" transform="translate({-r * .12:.1f},{-r * .16:.1f})"><path d="{d}" stroke="#fff" stroke-opacity=".9" stroke-width="{r * .34:.1f}" stroke-dasharray="{H * .5:.0f} {H * .12:.0f} {H * .2:.0f} {H * .3:.0f}"/></g></g>'   # 内側の白い光の輪（とぎれる）
+            f'<path d="{d}" filter="url(#{uid}pf)"/>'
+            f'<path d="{d}" fill="none" stroke="#c98a45" stroke-opacity=".75" stroke-width="{hair:.1f}" stroke-linejoin="round"/>')
+    return _wrap(vb, defs, body)

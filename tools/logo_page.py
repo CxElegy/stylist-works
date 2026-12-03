@@ -233,6 +233,7 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 <div id="bar"><span class="cnt" id="cnt"></span>
 <label>並べ方 <select id="sort"><option value="g">方向ごと</option><option value="c">Claude の点が高い順</option><option value="m">あなたが「いい」にした順</option><option value="d">Claude と食い違ったもの</option><option value="u">まだ選んでいないもの</option></select></label>
 <button type="button" class="pri" id="copy">結果をコピー</button><button type="button" id="reset">選んだものを消す</button></div>
+<p class="rub"><b>新：</b><a href="logo-materials.html">質感を手本の細部まで再現（透明・アクリル・プリズム・樹脂。手本／再現／点検表）を開く →</a></p>
 <p class="rub"><b>新：</b><a href="logo-frost.html">N1 をすりガラスに（作り直し。後ろがその場でぼける）を開く →</a></p>
 <p class="rub"><b>新：</b><a href="logo-breakout.html">写真を字の中に入れて、人が字の外へはみ出すロゴ（手本と並べて）を開く →</a></p>
 <p class="rub"><b>新：</b><a href="logo-glass.html">N1 に手本の A の透明ガラス（正面から・手本と並べて見比べ）を開く →</a></p>
