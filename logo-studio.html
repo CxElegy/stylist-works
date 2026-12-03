@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>AKARI ITO ロゴ：透明ガラス（スタジオで撮る方式）</title><!--vst-12-->
+<title>AKARI ITO ロゴ：透明ガラス（スタジオで撮る方式）</title><!--vst-13-->
 <style>
 :root{--bg:#f3eee3;--ink:#111;--mute:#5b5750;--line:#d8d0c2}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}
@@ -27,7 +27,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{b
 <tr><td>横の辺に、白〜水色のうすい厚み</td><td>ある（うすい）</td><td>△（手本は横棒でいちばんコントラストが強い）</td></tr>
 <tr><td>ふちの上にやわらかい光が 3〜4 つ</td><td>3 つ、小さく（依頼主：光らせすぎない）</td><td>○</td></tr>
 <tr><td>N1 の細い線でもガラスに見える</td><td>太い所（I・T・O）は見える。AKARI の細い線は白いふちだけになる</td><td>×</td></tr></table>
-<p class="lead" style="margin-top:10px">（第12版）手本を数え直して作り直しました：ふちを 1 本の白い線から 4 本の帯へ、面を「片側がはっきり・反対へ薄くなる」区画へ、横の辺にうすい厚み、光はふちの上へ。別の目の点検（かなり厳しめ）は、この直前の版で A＝4、ロゴ＝4.5 でした。自己評価は A＝6、N1＝5。9 にはまだ届いていません。確認用の環境で描いた絵を見ているので、実際の端末での見え方は確かめられていません。</p>
+<p class="lead" style="margin-top:10px">（第13版：ふちの濃い細い線を少し戻し、光は丸い点をやめて、ふちの上の細長い光 2 本にした）（第12版）手本を数え直して作り直しました：ふちを 1 本の白い線から 4 本の帯へ、面を「片側がはっきり・反対へ薄くなる」区画へ、横の辺にうすい厚み、光はふちの上へ。別の目の点検（かなり厳しめ）は、この直前の版で A＝4、ロゴ＝4.5 でした。自己評価は A＝6、N1＝5。9 にはまだ届いていません。確認用の環境で描いた絵を見ているので、実際の端末での見え方は確かめられていません。</p>
 </main>
 <script src="data/logo3d.js"></script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
@@ -52,7 +52,7 @@ const BGT = {
 const cache = {}, bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(26, 19.5), new THREE.MeshBasicMaterial({ toneMapped: false })); bgMesh.position.z = -4; scene.add(bgMesh);
 const shMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: .07 })); shMesh.position.z = -3.9; 
 let mesh = null, refl = null, edges = null, glints = [];
-const glT = ctex(256, 128, (g, w, h) => { g.save(); g.translate(w / 2, h / 2); const r = g.createRadialGradient(0, 0, 0, 0, 0, h / 2); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.15, "rgba(255,255,255,.5)"); r.addColorStop(.45, "rgba(255,255,255,.1)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(-h / 2, -h / 2, h, h); g.restore(); const l = g.createLinearGradient(0, 0, w, 0); l.addColorStop(0, "rgba(255,255,255,0)"); l.addColorStop(.5, "rgba(255,255,255,.75)"); l.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = l; g.fillRect(0, h / 2 - 1, w, 2); });
+const glT = ctex(256, 64, (g, w, h) => { g.save(); g.translate(w / 2, h / 2); g.scale(4, 1); const r = g.createRadialGradient(0, 0, 0, 0, 0, h / 2); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(.2, "rgba(255,255,255,.45)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(-w, -h, w * 2, h * 2); g.restore(); });
 /* 映りこみは自前で計算する（three.js 標準の環境はぼかされて、白い区画の境目がにじむため）。視線を面で反射させ、スタジオの絵を直接読む。ガラスの反射率（正面 4%、斜めほど強い）をかける */
 const reflMat = new THREE.ShaderMaterial({ uniforms: { bgT: { value: null }, bgRep: { value: new THREE.Vector2(1, 1) }, bgOff: { value: new THREE.Vector2(0, 0) }, fg: { value: Number(q.get("g") || 1) }, seed: { value: Number(q.get("s") || 0) }, sc: { value: 1 }, zc: { value: 0 }, bvw: { value: 1 }, dep: { value: 1 }, dka: { value: 1 } }, toneMapped: false,
   vertexShader: "varying vec3 vN; varying vec3 vP; varying float vZ; varying vec3 vO; void main(){ vN = normalize(mat3(modelMatrix) * normal); vZ = abs(normal.z); vO = position; vec4 w = modelMatrix * vec4(position,1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
@@ -67,7 +67,7 @@ void main(){
   vec2 xy = vP.xy * (cameraPosition.z + 4.0) / (cameraPosition.z - vP.z);
   vec3 c = bgAt(xy * 0.90 + vec2(0.75, -0.55) + N.xy * bev * 1.4) * vec3(0.94, 0.955, 0.98);
   /* 面：ほぼ透明。大きな区画が 5 枚、うち 2〜3 枚だけ白く不透明に近い。1 枚は後ろより暗い */
-  vec2 p = vO.xy / sc + vec2(seed, 0.0); float t = 0.14;
+  vec2 p = vO.xy / sc + vec2(seed, 0.0); float t = 0.08;
   t += 0.34 * band(p, -24.0, -3.5, 2.6) + 0.52 * band(p, 24.0, 2.3, 1.7) + 0.20 * band(p, 24.0, -2.4, 1.8) + 0.26 * band(p, -24.0, 0.9, 1.4) + 0.22 * band(p, 62.0, 1.5, 1.6) + 0.18 * band(p, 62.0, -2.6, 1.4);
   t -= 0.40 * band(p, 24.0, -0.4, 1.5) + 0.20 * band(p, -24.0, 3.2, 1.3);
   float st = dot(p, vec2(0.914, 0.407)) + 2.55; t += 0.30 * exp(-st * st / 0.10);
@@ -79,14 +79,13 @@ void main(){
   vec3 pale = mix(c, vec3(0.90, 0.95, 1.0), 0.55);
   vec3 wh = vec3(1.0);
   float hz = smoothstep(0.55, 0.9, abs(N.y) / max(length(N.xy), 1e-4));                 /* 横向きの辺（上も下も）：濃い帯が太く、水色がかる */
-  float acc = smoothstep(0.1, 0.5, sg); vec3 dk = vec3(0.34, 0.43, 0.56), mid = mix(c, vec3(0.80, 0.88, 0.95), 0.6);
+  float acc = smoothstep(0.1, 0.5, sg); float lt = smoothstep(-0.6, 0.6, dot(N.xy, vec2(-0.6, 0.8)) / max(length(N.xy), 1e-4)); vec3 dk = vec3(0.27, 0.37, 0.52), mid = mix(c, vec3(0.80, 0.88, 0.95), 0.6);
   float a1 = mix(0.62, 0.44, hz);
-  vec3 rimc = wh; rimc = mix(rimc, mid, smoothstep(0.38, 0.38 + w, r)); rimc = mix(rimc, dk, mix(0.25, 0.9, acc) * dka * smoothstep(a1, a1 + w, r)); rimc = mix(rimc, vec3(1.0), smoothstep(0.78, 0.78 + w, r));
-  rimc = mix(rimc, dk, 0.4 * dka * (1.0 - smoothstep(0.07, 0.07 + w, r)));
+  vec3 rimc = wh; float a0 = mix(0.22, 0.46, lt); rimc = mix(rimc, mid, smoothstep(a0, a0 + w, r)); rimc = mix(rimc, dk, mix(0.5, 0.92, acc) * dka * smoothstep(a1, a1 + w, r)); rimc = mix(rimc, vec3(1.0), smoothstep(0.78, 0.78 + w, r));
+  rimc = mix(rimc, dk, 0.65 * dka * (1.0 - smoothstep(0.07, 0.07 + w, r)));
   /* 厚み（下向きの辺で少し見える）：白 → 水色 → 濃い青緑、ごくうすい虹色 */
   float dz = clamp(0.5 - vO.z / dep, 0.0, 1.0);
   vec3 slab = mix(vec3(1.0), vec3(0.80, 0.90, 0.96), smoothstep(0.1, 0.5, dz)); slab = mix(slab, vec3(0.52, 0.64, 0.78), 0.7 * smoothstep(0.55, 0.95, dz));
-  slab += 0.05 * vec3(sin(sv * 3.0), sin(sv * 3.0 + 2.1), sin(sv * 3.0 + 4.2));
   vec3 col = mix(face, mix(rimc, slab, side), bev);
   float cr = smoothstep(0.25, 0.7, length(fwidth(N))) * (1.0 - side); col = mix(col, vec3(1.0), cr * 0.9);
   gl_FragColor = vec4(col, 1.0); }` });
@@ -114,7 +113,7 @@ function build() {
   /* ごく小さな光を 2 つだけ（依頼主：光らせすぎない） */
   glints.forEach((g) => scene.remove(g)); glints = []; { const cand = []; shapes.forEach((sh) => [sh.getPoints(6)].concat(sh.holes.map((h) => h.getPoints(6))).forEach((pts) => pts.forEach((p, i) => { const n = pts[(i + 1) % pts.length]; cand.push([(p.x - ox) * k, -(p.y - oy) * k]); cand.push([((p.x + n.x) / 2 - ox) * k, -((p.y + n.y) / 2 - oy) * k]); }))); const key = [(c) => -c[0] * .7 - Math.abs(c[1] + .4) * 1.5, (c) => -Math.abs(c[1] + 2.4) - Math.abs(c[0] + 1.6), (c) => -Math.abs(c[1] - .2) - Math.abs(c[0] - 1.8)], pk = [];
     key.forEach((f) => { const srt = cand.slice().sort((a, b) => f(b) - f(a)); for (const c of srt) { if (pk.every((p) => Math.hypot(p[0] - c[0], p[1] - c[1]) > 2)) { pk.push(c); break; } } });
-    pk.forEach((p, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glT, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: [.75, .65, .5][i] })); const sc = [.9, .75, .6][i] * (logo === "A" ? 1 : .7); sp.scale.set(sc * 2, sc, 1); const v = new THREE.Vector3(p[0], p[1], depth / 2 + bv).applyEuler(mesh.rotation); sp.position.copy(v); sp.renderOrder = 9; scene.add(sp); glints.push(sp); }); }
+    pk.forEach((p, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glT, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: [.6, .45, 0][i] })); const sc = [1.1, .9, .6][i] * (logo === "A" ? 1 : .7); sp.scale.set(sc, sc * .1, 1); const v = new THREE.Vector3(p[0], p[1], depth / 2 + bv).applyEuler(mesh.rotation); sp.position.copy(v); sp.renderOrder = 9; scene.add(sp); glints.push(sp); }); }
   document.getElementById("cap").textContent = LOGOS[logo];
 }
 function setBg() { cache[bg] = cache[bg] || BGT[bg](); const t = cache[bg]; bgMesh.material.map = t; bgMesh.material.needsUpdate = true; reflMat.uniforms.bgT.value = t; reflMat.uniforms.bgRep.value.copy(t.repeat); reflMat.uniforms.bgOff.value.copy(t.offset); }
