@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>AKARI ITO ロゴ：透明ガラス（スタジオで撮る方式）</title><!--vst-9-->
+<title>AKARI ITO ロゴ：透明ガラス（スタジオで撮る方式）</title><!--vst-10-->
 <style>
 :root{--bg:#f3eee3;--ink:#111;--mute:#5b5750;--line:#d8d0c2}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}
@@ -27,7 +27,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{b
 <tr><td>影で浮かせない</td><td>影は消した</td><td>○</td></tr>
 <tr><td>光は控えめ（依頼主の指示）</td><td>角に小さな光を 2 つだけ</td><td>○</td></tr>
 <tr><td>N1 の細い線でもガラスに見える</td><td>太い所（I・T・O）は見える。AKARI の細い所は縁の線が勝つ</td><td>×</td></tr></table>
-<p class="lead" style="margin-top:10px">（第9版）別の目で見てもらった点検で「斜め下から見た立体の字」「面が一様」「屈折が無い」「影が透明感を消す」と指摘されたので、撮る向き・面・縁・影を作り直しました。A の字の輪郭が重なっていた誤りも直しています。自己評価（厳しめ）：A＝5.5、N1＝5。9 に届くまで続けます。確認用の環境で描いた絵を見ているので、実際の端末での見え方は確かめられていません。</p>
+<p class="lead" style="margin-top:10px">（第10版：依頼主「立体すぎる」→ 縁を細くし、向きで明暗が変わる面取りをやめて、全部の辺を同じ白い細い縁にした）（第9版）別の目で見てもらった点検で「斜め下から見た立体の字」「面が一様」「屈折が無い」「影が透明感を消す」と指摘されたので、撮る向き・面・縁・影を作り直しました。A の字の輪郭が重なっていた誤りも直しています。自己評価（厳しめ）：A＝6、N1＝5。9 に届くまで続けます。確認用の環境で描いた絵を見ているので、実際の端末での見え方は確かめられていません。</p>
 </main>
 <script src="data/logo3d.js"></script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
@@ -87,7 +87,7 @@ void main(){
   /* 面取り：スタジオの映りこみ */
   vec3 R = normalize(reflect(-V, N) * par + vP); vec2 uv = vec2(atan(R.z, R.x) / 6.2831853 + 0.5, asin(clamp(R.y,-1.0,1.0)) / 3.14159265 + 0.5);
   vec3 e = S(texture2D(env, uv).rgb); float lum = dot(e, vec3(0.3,0.6,0.1));
-  vec3 bv = mix(c, e, mix(0.55, 0.97, smoothstep(0.45, 0.9, lum)));
+  vec3 bv = mix(c, mix(vec3(1.0), e, 0.22), 0.78);
   vec3 col = mix(face, bv, bev);
   float cr = smoothstep(0.25, 0.7, length(fwidth(N))); col = mix(col, vec3(1.0), cr * 0.95);
   gl_FragColor = vec4(col, 1.0); }` });
@@ -96,7 +96,7 @@ function build() {
   if (mesh) { scene.remove(mesh); scene.remove(edges); mesh.geometry.dispose(); edges.children[0].geometry.dispose(); }
   const data = new SVGLoader().parse(window.LOGO3D[logo + "U"]), shapes = []; data.paths.forEach((p) => SVGLoader.createShapes(p).forEach((s) => shapes.push(s)));
   const f0 = new THREE.ShapeGeometry(shapes, 24); f0.computeBoundingBox(); const bb = f0.boundingBox, W = bb.max.x - bb.min.x, H = bb.max.y - bb.min.y, k = Math.min(10.5 / W, 8.6 / H), ox = bb.min.x + W / 2, oy = bb.min.y + H / 2; f0.dispose();
-  const thin = logo === "A" ? 1 : logo === "N1B" ? .42 : .26, depth = 1.5 * (logo === "A" ? 1 : .5), bv = .2 * (logo === "A" ? 1 : .5);
+  const thin = logo === "A" ? 1 : logo === "N1B" ? .42 : .26, depth = 1.5 * (logo === "A" ? 1 : .5), bv = .15 * (logo === "A" ? 1 : .5);
   const geo = new THREE.ExtrudeGeometry(shapes, { depth: depth / k, curveSegments: 28, bevelEnabled: true, bevelThickness: bv / k, bevelSize: bv / k, bevelOffset: -bv / k, bevelSegments: 1 });
   geo.translate(-ox, -oy, -depth / k / 2); geo.scale(k, -k, k);
   const a = geo.attributes.position.array, u = geo.attributes.uv ? geo.attributes.uv.array : null; for (let i = 0; i < a.length; i += 9) { for (let j = 0; j < 3; j++) { const t = a[i + j]; a[i + j] = a[i + 6 + j]; a[i + 6 + j] = t; } if (u) { const o = i / 3 * 2; for (let j = 0; j < 2; j++) { const t = u[o + j]; u[o + j] = u[o + 4 + j]; u[o + 4 + j] = t; } } }
