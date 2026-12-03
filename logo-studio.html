@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>AKARI ITO ロゴ：透明ガラス（スタジオで撮る方式）</title><!--vst-2-->
+<title>AKARI ITO ロゴ：透明ガラス（スタジオで撮る方式）</title><!--vst-5-->
 <style>
 :root{--bg:#f3eee3;--ink:#111;--mute:#5b5750;--line:#d8d0c2}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}
@@ -21,12 +21,12 @@ table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{b
 <tr><td>実体のあるガラスに見える（線で描いた字ではない）</td><td>厚みのある形を置いて光を計算</td><td>○</td></tr>
 <tr><td>後ろより暗い所がある／後ろがずれて・大きく見える</td><td>屈折で出る（写真の後ろで分かりやすい）</td><td>○</td></tr>
 <tr><td>全部の辺に面取りの帯、向きで明るさが違う</td><td>形に面取り。上と左の照明、右と下の暗い板が映る</td><td>○</td></tr>
-<tr><td>面に、境目のはっきりした白い区画</td><td>カメラ側の白い板の映りこみ。境目がぼやける</td><td>△</td></tr>
-<tr><td>ふちに細い鋭い白い線、濃い鋼色の細い線</td><td>帯の明暗はあるが、線の鋭さが足りない</td><td>△</td></tr>
+<tr><td>面に、境目のはっきりした白い区画</td><td>カメラ側の板の映りこみを自前で計算（境目はまっすぐ・はっきり）</td><td>○（手本より枚数が少ない）</td></tr>
+<tr><td>ふちに細い鋭い白い線、濃い鋼色の細い線</td><td>輪郭に細い白い線を足した。濃い鋼色の線は弱い</td><td>△</td></tr>
 <tr><td>全体に明るく澄んでいる</td><td>少しくもって見える</td><td>△</td></tr>
 <tr><td>光は控えめ（依頼主の指示）</td><td>星形の光は足していない</td><td>○</td></tr>
 <tr><td>N1 の細い線</td><td>AKARI を太くした版（N1B）を用意。もとの N1 は細い所がガラスに見えにくい</td><td>△</td></tr></table>
-<p class="lead" style="margin-top:10px">自己評価：A＝6、N1＝5.5（手本と見分けがつかない所だけを ○ にして厳しくつけた）。7 未満なので続けます。グラフィックの無い確認用の環境で描いたものを見ているので、実際の端末ではもっと滑らかに見えるはずですが、確かめられていません。</p>
+<p class="lead" style="margin-top:10px">（第5版）映りこみを自前の計算に替え、面の白い区画の境目をはっきりさせ、面取りの明るい線を出しました。自己評価：A＝6.5、N1＝6（手本と見分けがつかない所だけを ○ にして厳しくつけた）。7 未満なので続けます。グラフィックの無い確認用の環境で描いたものを見ているので、実際の端末ではもっと滑らかに見えるはずですが、確かめられていません。</p>
 </main>
 <script src="data/logo3d.js"></script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
@@ -44,17 +44,17 @@ function ctex(w, h, draw, map) { const c = document.createElement("canvas"); c.w
 /* スタジオ：黒い部屋に、白い板の照明と灰色の板。equirect の u=0.75 が +z（カメラ側＝面に映る）、v は上が 0。
    面に映るのは +z のまわり ±25° ほど → そこに斜めの白い板を置く（これが「白い区画」になる）。上と左に大きな白い板（面取りの帯が白く光る）、右と下は暗い。 */
 const envT = ctex(4096, 2048, (g, w, h) => {
-  g.fillStyle = "#141b2b"; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#0a0e16"; g.fillRect(0, 0, w, h);
   const D = (lon, lat) => [((lon / 360) + .75) * w, (.5 - lat / 180) * h], box = (lon, lat, dw, dh, rot, col) => { const p = D(lon, lat); g.save(); g.translate(p[0], p[1]); g.rotate(rot * Math.PI / 180); g.fillStyle = col; g.fillRect(-dw / 360 * w / 2, -dh / 180 * h / 2, dw / 360 * w, dh / 180 * h); g.restore(); };
   box(0, 78, 360, 30, 0, "#ffffff");                                   /* 天井の大きな照明 */
   box(-95, 8, 60, 80, 0, "#f2f6ff"); box(-95 + 360, 8, 60, 80, 0, "#f2f6ff");   /* 左の照明 */
   box(95, -5, 50, 70, 0, "#2c3f63");                                   /* 右は暗い青 */
   box(0, -70, 360, 34, 0, "#3b4a66");                                  /* 床 */
   /* カメラ側：斜めの白い板 3 枚（面に映る） */
-  box(-20, 8, 15, 90, 26, "#ffffff"); box(-3, 0, 4, 90, 26, "#aab8d4"); box(9, 2, 12, 90, 30, "#e6ecf8"); box(27, 6, 8, 90, 24, "#ffffff"); box(0, 30, 70, 16, 0, "#8d9dbb");
+  box(-15, 4, 8, 120, 27, "#3d465a"); box(-5, 0, 2.2, 120, 27, "#232a3a"); box(5, 0, 7, 120, 29, "#2c3446"); box(16, 4, 3, 120, 25, "#465066");
   box(-34, 22, 8, 26, 0, "#8fa0bd"); box(40, -18, 14, 20, 0, "#26344f");
 }, THREE.EquirectangularReflectionMapping);
-const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(envT).texture; scene.environmentIntensity = Number(q.get("ei") || 6);
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromEquirectangular(envT).texture; scene.environmentIntensity = Number(q.get("ei") || 1.2);
 /* 後ろの景色 */
 function blob(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 const BGT = {
@@ -64,9 +64,14 @@ const BGT = {
 };
 const cache = {}, bgMesh = new THREE.Mesh(new THREE.PlaneGeometry(26, 19.5), new THREE.MeshBasicMaterial({ toneMapped: false })); bgMesh.position.z = -4; scene.add(bgMesh);
 const shMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: .22 })); shMesh.position.z = -3.9; scene.add(shMesh);
-let mesh = null;
+let mesh = null, refl = null, edges = null;
+/* 映りこみは自前で計算する（three.js 標準の環境はぼかされて、白い区画の境目がにじむため）。視線を面で反射させ、スタジオの絵を直接読む。ガラスの反射率（正面 4%、斜めほど強い）をかける */
+const reflMat = new THREE.ShaderMaterial({ uniforms: { env: { value: envT }, gain: { value: Number(q.get("g") || 8) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+  vertexShader: "varying vec3 vN; varying vec3 vP; void main(){ vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position,1.0); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
+  fragmentShader: "uniform sampler2D env; uniform float gain; varying vec3 vN; varying vec3 vP; void main(){ vec3 N = normalize(vN); vec3 V = normalize(cameraPosition - vP); if (dot(N,V) < 0.0) discard; vec3 R = reflect(-V, N); vec2 uv = vec2(atan(R.z, R.x) / 6.2831853 + 0.5, asin(clamp(R.y,-1.0,1.0)) / 3.14159265 + 0.5); vec3 c = texture2D(env, uv).rgb; c = pow(c, vec3(2.2)); float F = 0.04 + 0.96 * pow(1.0 - max(dot(N,V),0.0), 5.0); gl_FragColor = vec4(pow(c * F * gain, vec3(1.0/2.2)), 1.0); }" });
+envT.minFilter = THREE.LinearFilter; envT.generateMipmaps = false;
 function build() {
-  if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
+  if (mesh) { scene.remove(mesh); scene.remove(refl); scene.remove(edges); mesh.geometry.dispose(); mesh.material.dispose(); edges.geometry.dispose(); }
   const data = new SVGLoader().parse(window.LOGO3D[logo]), shapes = []; data.paths.forEach((p) => SVGLoader.createShapes(p).forEach((s) => shapes.push(s)));
   const f0 = new THREE.ShapeGeometry(shapes, 24); f0.computeBoundingBox(); const bb = f0.boundingBox, W = bb.max.x - bb.min.x, H = bb.max.y - bb.min.y, k = Math.min(10.5 / W, 8.6 / H), ox = bb.min.x + W / 2, oy = bb.min.y + H / 2; f0.dispose();
   const thin = logo === "A" ? 1 : logo === "N1B" ? .42 : .26, depth = 1.1 * (logo === "A" ? 1 : .5), bv = .22 * thin;
@@ -76,6 +81,12 @@ function build() {
   geo.computeVertexNormals();
   mesh = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0, transmission: 1, ior: 1.5, thickness: depth * .9, attenuationColor: 0xcfdcf2, attenuationDistance: 14, specularIntensity: 1, side: THREE.DoubleSide }));
   mesh.rotation.x = -.14; mesh.position.y = .2; scene.add(mesh);
+  refl = new THREE.Mesh(geo, reflMat); refl.rotation.copy(mesh.rotation); refl.position.copy(mesh.position); refl.renderOrder = 5; scene.add(refl);
+  /* 面取りの稜線：ガラスの角は細く鋭く光る */
+  { const pos = []; shapes.forEach((sh) => { [sh.getPoints(28)].concat(sh.holes.map((h) => h.getPoints(28))).forEach((pts) => { for (let i = 0; i < pts.length; i++) { const p = pts[i], n = pts[(i + 1) % pts.length]; pos.push((p.x - ox) * k, -(p.y - oy) * k, depth / 2 + .002, (n.x - ox) * k, -(n.y - oy) * k, depth / 2 + .002); } }); });
+    const eg = new THREE.BufferGeometry(); eg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    edges = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .7, depthWrite: false, toneMapped: false })); }
+  edges.rotation.copy(mesh.rotation); edges.position.copy(mesh.position); edges.renderOrder = 6; edges.visible = q.get('ne') !== '1'; refl.visible = q.get('nr') !== '1'; scene.add(edges);
   /* 影：字の形をぼかして、下へ */
   const im = new Image(); im.onload = () => { const t = ctex(1024, Math.round(1024 * H / W), (g, w, h) => { g.filter = "blur(" + Math.round(w * .02) + "px)"; g.drawImage(im, w * .06, h * .06, w * .88, h * .88); }); shMesh.material.map = t; shMesh.material.color.set(0x2a3f78); shMesh.material.needsUpdate = true; shMesh.scale.set(W * k / .88, H * k / .88, 1); shMesh.position.set(.08, .2 - H * k * .035, -3.9); render(); };
   im.src = "data:image/svg+xml," + encodeURIComponent(window.LOGO3D[logo].replace("<svg ", '<svg width="1024" height="' + Math.round(1024 * H / W) + '" '));
