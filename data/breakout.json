@@ -1,0 +1,34 @@
+{
+"images/works/personal-04.jpg": {
+"src": "images/breakout/personal-04.webp",
+"share": 0.57
+},
+"images/tumblr/01-uniqlo-01.jpg": {
+"src": "images/breakout/01-uniqlo-01.webp",
+"share": 0.58
+},
+"images/tumblr/01-uniqlo-10.jpg": {
+"src": "images/breakout/01-uniqlo-10.webp",
+"share": 0.63
+},
+"images/tumblr/07-global-work-02.jpg": {
+"src": "images/breakout/07-global-work-02.webp",
+"share": 0.53
+},
+"images/tumblr/06-kids-04.jpg": {
+"src": "images/breakout/06-kids-04.webp",
+"share": 0.58
+},
+"images/tumblr/08-test-shoot-04.jpg": {
+"src": "images/breakout/08-test-shoot-04.webp",
+"share": 0.6
+},
+"images/tumblr/05-uniqlo-2-01.jpg": {
+"src": "images/breakout/05-uniqlo-2-01.webp",
+"share": 0.63
+},
+"images/tumblr/04-elura-06.jpg": {
+"src": "images/breakout/04-elura-06.webp",
+"share": 0.63
+}
+}

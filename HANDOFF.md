@@ -41,7 +41,7 @@
 | ロゴ | `logo.html` | ロゴ案の一覧（3 つのボタンで評価、質感のタブ） |
 | | `logo-glass.html` | **いまの本線**：N1 に手本「A」の透明ガラス（正面・手本と並べて見比べ） |
 | | `logo-3d.html` | three.js の質感 7 種類（立体で回る版） |
-| | `logo-breakout.html` | 写真を太い字の中に入れ、切り抜いた人物が字の外へはみ出す版（`tools/logo_breakout.py`、位置の表 `data/cutbox.json`） |
+| | `logo-breakout.html` | 写真を太い字の中に入れ、切り抜いた人物が字の外へはみ出す版（`tools/logo_breakout.py`、位置の表 `data/cutbox.json`。手前の部分だけの切り抜きは `tools/depth_front.py` が奥行きを推定して作る → `images/breakout/`） |
 | | `logo-7.html`〜`logo-22.html` | 前の案 |
 古い URL（`14a.html` など）は新しい名前へ自動で移る。
 
@@ -70,6 +70,7 @@
 - `CLAUDE.md`：アップロード先のサーバーの使い方。
 
 ## まだ決まっていない・足りないこと
+- **2026-12-03 時点：リポジトリが非公開になり、GitHub Pages が止まっている（サイト全体が 404）。**依頼主が Settings → Pages を戻すまで、公開 URL は開けない。
 - どの版を本番にするか。本番の URL（いまは `index.html` が選ぶためのページ）。
 - 経歴・メール・Instagram の本物の内容。
 - ロゴ：透明ガラスの仕上げ（上の「いま進めていること」）。依頼主の 3 段階の評価はまだ届いていない。
