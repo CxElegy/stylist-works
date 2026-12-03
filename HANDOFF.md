@@ -41,6 +41,7 @@
 | ロゴ | `logo.html` | ロゴ案の一覧（3 つのボタンで評価、質感のタブ） |
 | | `logo-glass.html` | **いまの本線**：N1 に手本「A」の透明ガラス（正面・手本と並べて見比べ） |
 | | `logo-3d.html` | three.js の質感 7 種類（立体で回る版） |
+| | `logo-breakout.html` | 写真を太い字の中に入れ、切り抜いた人物が字の外へはみ出す版（`tools/logo_breakout.py`、位置の表 `data/cutbox.json`） |
 | | `logo-7.html`〜`logo-22.html` | 前の案 |
 古い URL（`14a.html` など）は新しい名前へ自動で移る。
 
