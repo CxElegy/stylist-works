@@ -186,3 +186,69 @@ def resin(svg=None, uid='re', seed=5):
             f'<path d="{d}" filter="url(#{uid}pf)"/>'
             f'<path d="{d}" fill="none" stroke="#c98a45" stroke-opacity=".75" stroke-width="{hair:.1f}" stroke-linejoin="round"/>')
     return _wrap(vb, defs, body)
+
+# ================= 透明ガラス 第6版：立体字（片側へ押し出し）ではなく、ぐるり一周の面取り =================
+def glass_inset(svg=None, band=.013, seed=7, uid='g'):
+    """依頼主（2026-12-03）：「不是像立体字一样的特效…只有右边有特效」。第4・5版は奥の面を右上へずらしたので、帯が片側にしか出ず、押し出した立体字に見えた。
+    手本の A は、正面から見た板の**全部の辺の内側**に面取りの帯がある（左も右も上も下も、中の三角の3辺も）。帯は辺の向きで明るさが違い、角には斜めの継ぎ目の線がある。"""
+    svg = svg or X.locked(); vb, P = polys(svg); rnd = random.Random(seed); x0, y0, W, H = vb; w = H * band; hair = H * .0016
+    front = ''.join(D(p) for p in P); COL = {'white': ('#ffffff', .97), 'clear': ('#ffffff', .34), 'steel': ('#6f97b4', .85), 'dark': ('#45638f', .82)}
+    quads = {k: '' for k in COL}; gw = ''; gdefs = ''; inner = ''; miters = ''
+    for p in P:
+        s = 1 if area(p) > 0 else -1; n = len(p); nin = []
+        for i in range(n):
+            a, b = p[i], p[(i + 1) % n]; dx, dy = b[0] - a[0], b[1] - a[1]; L = math.hypot(dx, dy) or 1; nin.append((-s * dy / L, s * dx / L))   # 内向きの法線
+        m = []
+        for i in range(n):
+            n1, n2 = nin[i - 1], nin[i]; bx, by = n1[0] + n2[0], n1[1] + n2[1]; bl = math.hypot(bx, by)
+            if bl < 1e-6: bx, by, bl = n2[0], n2[1], 1
+            bx, by = bx / bl, by / bl; c = max(.42, bx * n2[0] + by * n2[1]); m.append((p[i][0] + bx * w / c, p[i][1] + by * w / c))
+            v1 = (p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); v2 = (p[(i + 1) % n][0] - p[i][0], p[(i + 1) % n][1] - p[i][1])
+            if abs(math.atan2(v1[0] * v2[1] - v1[1] * v2[0], v1[0] * v2[0] + v1[1] * v2[1])) > .5: miters += f'M{p[i][0]:.1f},{p[i][1]:.1f}L{m[i][0]:.1f},{m[i][1]:.1f}'
+        inner += D(m)
+        for i in range(n):
+            a, b = p[i], p[(i + 1) % n]; ma, mb = m[i], m[(i + 1) % n]; L = math.hypot(b[0] - a[0], b[1] - a[1])
+            if L < 1e-6: continue
+            ox, oy = -nin[i][0], -nin[i][1]; ang = math.degrees(math.atan2(-oy, ox)) % 360          # 外向き：0=右 90=上 180=左 270=下
+            base = 'white' if 95 <= ang <= 205 else 'clear' if (205 < ang <= 255 or 50 <= ang < 95) else 'steel' if (255 < ang <= 320 or 20 <= ang < 50) else 'dark'
+            cuts = [0, rnd.uniform(.3, .7), 1] if L > H * .12 else [0, 1]
+            for j in range(len(cuts) - 1):
+                t0, t1 = cuts[j], cuts[j + 1]; lerp = lambda u, v, t: (u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t)
+                q = [lerp(a, b, t0), lerp(a, b, t1), lerp(ma, mb, t1), lerp(ma, mb, t0)]
+                tone = base if j == 0 else {'white': 'clear', 'clear': 'white', 'steel': 'white', 'dark': 'steel'}[base]
+                if L * (t1 - t0) > H * .06:
+                    other = {'white': 'steel', 'clear': 'white', 'steel': 'white', 'dark': 'clear'}[tone]; gid = f'{uid}w{len(gdefs)}'; (c0, o0), (c1, o1) = COL[tone], COL[other]; mid = rnd.uniform(.4, .75)
+                    gdefs += f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="{q[0][0]:.0f}" y1="{q[0][1]:.0f}" x2="{q[1][0]:.0f}" y2="{q[1][1]:.0f}"><stop offset="{mid:.2f}" stop-color="{c0}" stop-opacity="{o0}"/><stop offset="{min(.99, mid + .1):.2f}" stop-color="{c1}" stop-opacity="{o1}"/></linearGradient>'
+                    gw += f'<path d="{D(q)}" fill="url(#{gid})"/>'
+                else: quads[tone] += D(q)
+    diag = math.hypot(W, H); panes = ''
+    for k, (pos, wd, ang, op, grad) in enumerate([(.1, .22, -62, .55, 1), (.4, .09, -62, .3, 0), (.56, .26, -60, .46, 1), (.9, .16, -63, .52, 1), (.2, .3, -22, .2, 1)]):
+        a = math.radians(ang); ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux; ox, oy = x0 + W * pos, y0 + H * .5
+        c0 = (ox - ux * diag, oy - uy * diag); c1 = (ox + ux * diag, oy + uy * diag); ww = W * wd; quad = [c0, c1, (c1[0] + vx * ww, c1[1] + vy * ww), (c0[0] + vx * ww, c0[1] + vy * ww)]
+        if grad:
+            gdefs += f'<linearGradient id="{uid}p{k}" gradientUnits="userSpaceOnUse" x1="{c0[0]:.0f}" y1="{c0[1]:.0f}" x2="{c0[0] + vx * ww:.0f}" y2="{c0[1] + vy * ww:.0f}"><stop offset="0" stop-color="#fff" stop-opacity="{op}"/><stop offset="1" stop-color="#fff" stop-opacity="{op * .2:.2f}"/></linearGradient>'
+            panes += f'<path d="{D(quad)}" fill="url(#{uid}p{k})"/>'
+        else: panes += f'<path d="{D(quad)}" fill="#fff" fill-opacity="{op}"/>'
+        panes += f'<path d="M{c0[0]:.0f},{c0[1]:.0f}L{c1[0]:.0f},{c1[1]:.0f}" stroke="#fff" stroke-opacity=".7" stroke-width="{hair:.1f}"/>'
+    cand = []
+    for p in P:
+        s = 1 if area(p) > 0 else -1; n = len(p)
+        for i in range(n):
+            a, b, c = p[i - 1], p[i], p[(i + 1) % n]; v1 = (b[0] - a[0], b[1] - a[1]); v2 = (c[0] - b[0], c[1] - b[1])
+            if math.hypot(*v1) < H * .012 or math.hypot(*v2) < H * .012: continue
+            if math.atan2(v1[0] * v2[1] - v1[1] * v2[0], v1[0] * v2[0] + v1[1] * v2[1]) * s > .9: cand.append((-(b[0] - x0) / W * .5 - (b[1] - y0) / H + rnd.random() * .2, b))
+    cand.sort(reverse=True); picks = []
+    for sc, b in cand:
+        if len(picks) < 4 and all(math.hypot(b[0] - q[0], b[1] - q[1]) > H * .2 for q in picks): picks.append(b)
+    gl = ''.join(f'<ellipse cx="{gx:.0f}" cy="{gy:.0f}" rx="{H * (.4 if j < 2 else .22):.0f}" ry="{hair * 2.2:.1f}" fill="url(#{uid}st)"/><ellipse cx="{gx:.0f}" cy="{gy:.0f}" rx="{hair * 1.8:.1f}" ry="{H * (.13 if j < 2 else .07):.0f}" fill="url(#{uid}st)"/><circle cx="{gx:.0f}" cy="{gy:.0f}" r="{H * (.08 if j < 2 else .05):.0f}" fill="url(#{uid}co)"/>' for j, (gx, gy) in enumerate(picks))
+    d = H * .02; pad = H * .1
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0 - pad:.0f} {y0 - pad:.0f} {W + 2 * pad:.0f} {H + 2 * pad:.0f}" role="img" aria-label="AKARI ITO"><defs><clipPath id="{uid}c"><path d="{front}"/></clipPath>'
+            f'<radialGradient id="{uid}co"><stop offset="0" stop-color="#fff"/><stop offset=".12" stop-color="#fff" stop-opacity=".85"/><stop offset=".4" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+            f'<radialGradient id="{uid}st"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
+            f'<linearGradient id="{uid}body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f9ff" stop-opacity=".42"/><stop offset=".55" stop-color="#e3ecf8" stop-opacity=".22"/><stop offset="1" stop-color="#f6f9ff" stop-opacity=".36"/></linearGradient>'
+            f'<filter id="{uid}gl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="{hair * 2.2:.1f}"/></filter><filter id="{uid}sh" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="{d * .9:.1f}"/></filter>{gdefs}</defs>'
+            f'<path d="{front}" fill="#31457e" fill-opacity=".28" transform="translate({d * .3:.1f},{d * 2:.1f})" filter="url(#{uid}sh)"/>'
+            f'<path d="{front}" fill="url(#{uid}body)"/><g clip-path="url(#{uid}c)">{panes}'
+            f'<path d="{quads["dark"]}" fill="{COL["dark"][0]}" fill-opacity="{COL["dark"][1]}"/><path d="{quads["steel"]}" fill="{COL["steel"][0]}" fill-opacity="{COL["steel"][1]}"/><path d="{quads["clear"]}" fill="#fff" fill-opacity=".34"/><path d="{quads["white"]}" fill="#fff" fill-opacity=".97"/>{gw}'
+            f'<path d="{inner}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="{hair * 1.2:.1f}" stroke-linejoin="round"/><path d="{miters}" stroke="#fff" stroke-opacity=".9" stroke-width="{hair:.1f}"/></g>'
+            f'<path d="{front}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="{hair * 3:.1f}" stroke-linejoin="round" filter="url(#{uid}gl)"/><path d="{front}" fill="none" stroke="#fff" stroke-width="{hair * 1.5:.1f}" stroke-linejoin="round"/>{gl}</svg>')
