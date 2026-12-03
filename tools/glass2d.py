@@ -210,8 +210,18 @@ def glass_inset(svg=None, band=.013, seed=7, uid='g'):
             a, b = p[i], p[(i + 1) % n]; ma, mb = m[i], m[(i + 1) % n]; L = math.hypot(b[0] - a[0], b[1] - a[1])
             if L < 1e-6: continue
             ox, oy = -nin[i][0], -nin[i][1]; ang = math.degrees(math.atan2(-oy, ox)) % 360          # 外向き：0=右 90=上 180=左 270=下
-            base = 'white' if 95 <= ang <= 205 else 'clear' if (205 < ang <= 255 or 50 <= ang < 95) else 'steel' if (255 < ang <= 320 or 20 <= ang < 50) else 'dark'
-            cuts = [0, rnd.uniform(.3, .7), 1] if L > H * .12 else [0, 1]
+            # 明るさは辺の向きでなめらかに変わる（左上＝光のほうが 1、右下が 0）。色は 白 ↔ 灰青（手本から量った #8ea0bd〜#c9d3e6）の間
+            br = .5 + .5 * math.cos(math.radians(ang - 140)); br = br * br * (3 - 2 * br); br = .08 + .92 * br
+            def tone_c(b):
+                b = max(0., min(1., b)); r_, g_, b_ = (int(0x62 + (0xff - 0x62) * b), int(0x84 + (0xff - 0x84) * b), int(0xa8 + (0xff - 0xa8) * b)); return f'#{r_:02x}{g_:02x}{b_:02x}', .82 + .16 * b
+            q = [a, b, mb, ma]
+            if L > H * .05:                          # 長い辺：端から端へ、ゆっくり明るさが移る（3〜4 段、境目はぼかす）
+                gid = f'{uid}w{len(gdefs)}'; k1, k2 = rnd.uniform(.2, .45), rnd.uniform(.55, .8); v = [br + rnd.uniform(-.1, .1), br + rnd.uniform(.35, .6) * (1 if br < .5 else -1), br + rnd.uniform(-.25, .25), br + rnd.uniform(-.1, .1)]
+                stops = ''.join(f'<stop offset="{o:.2f}" stop-color="{tone_c(x)[0]}" stop-opacity="{tone_c(x)[1]:.2f}"/>' for o, x in zip((0, k1, k2, 1), v))
+                gdefs += f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="{a[0]:.0f}" y1="{a[1]:.0f}" x2="{b[0]:.0f}" y2="{b[1]:.0f}">{stops}</linearGradient>'; gw += f'<path d="{D(q)}" fill="url(#{gid})"/>'
+            else:
+                c_, o_ = tone_c(br); gw += f'<path d="{D(q)}" fill="{c_}" fill-opacity="{o_:.2f}"/>'
+            cuts = []
             for j in range(len(cuts) - 1):
                 t0, t1 = cuts[j], cuts[j + 1]; lerp = lambda u, v, t: (u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t)
                 q = [lerp(a, b, t0), lerp(a, b, t1), lerp(ma, mb, t1), lerp(ma, mb, t0)]
@@ -222,14 +232,14 @@ def glass_inset(svg=None, band=.013, seed=7, uid='g'):
                     gw += f'<path d="{D(q)}" fill="url(#{gid})"/>'
                 else: quads[tone] += D(q)
     diag = math.hypot(W, H); panes = ''
-    for k, (pos, wd, ang, op, grad) in enumerate([(.1, .22, -62, .42, 1), (.4, .09, -62, .22, 0), (.56, .26, -60, .34, 1), (.9, .16, -63, .4, 1), (.2, .3, -22, .14, 1)]):
+    for k, (pos, wd, ang, op, grad) in enumerate([(.02, .34, -64, .62, 1), (.5, .3, -60, .46, 1), (.86, .22, -66, .54, 1)]):
         a = math.radians(ang); ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux; ox, oy = x0 + W * pos, y0 + H * .5
         c0 = (ox - ux * diag, oy - uy * diag); c1 = (ox + ux * diag, oy + uy * diag); ww = W * wd; quad = [c0, c1, (c1[0] + vx * ww, c1[1] + vy * ww), (c0[0] + vx * ww, c0[1] + vy * ww)]
         if grad:
             gdefs += f'<linearGradient id="{uid}p{k}" gradientUnits="userSpaceOnUse" x1="{c0[0]:.0f}" y1="{c0[1]:.0f}" x2="{c0[0] + vx * ww:.0f}" y2="{c0[1] + vy * ww:.0f}"><stop offset="0" stop-color="#fff" stop-opacity="{op}"/><stop offset="1" stop-color="#fff" stop-opacity="{op * .2:.2f}"/></linearGradient>'
             panes += f'<path d="{D(quad)}" fill="url(#{uid}p{k})"/>'
         else: panes += f'<path d="{D(quad)}" fill="#fff" fill-opacity="{op}"/>'
-        panes += f'<path d="M{c0[0]:.0f},{c0[1]:.0f}L{c1[0]:.0f},{c1[1]:.0f}" stroke="#fff" stroke-opacity=".7" stroke-width="{hair:.1f}"/>'
+        panes += f'<path d="M{c0[0]:.0f},{c0[1]:.0f}L{c1[0]:.0f},{c1[1]:.0f}" stroke="#fff" stroke-opacity=".45" stroke-width="{hair * .8:.1f}"/>'
     cand = []
     for p in P:
         s = 1 if area(p) > 0 else -1; n = len(p)
@@ -246,9 +256,9 @@ def glass_inset(svg=None, band=.013, seed=7, uid='g'):
             f'<radialGradient id="{uid}co"><stop offset="0" stop-color="#fff"/><stop offset=".12" stop-color="#fff" stop-opacity=".85"/><stop offset=".4" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
             f'<radialGradient id="{uid}st"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
             f'<linearGradient id="{uid}body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f9ff" stop-opacity=".42"/><stop offset=".55" stop-color="#e3ecf8" stop-opacity=".22"/><stop offset="1" stop-color="#f6f9ff" stop-opacity=".36"/></linearGradient>'
-            f'<filter id="{uid}gl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="{hair * 2.2:.1f}"/></filter><filter id="{uid}sh" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="{d * .9:.1f}"/></filter>{gdefs}</defs>'
+            f'<filter id="{uid}gl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="{hair * 2.2:.1f}"/></filter><filter id="{uid}sh" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="{d * .9:.1f}"/></filter>{gdefs}<linearGradient id="{uid}pg" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#aaa"/><stop offset=".8" stop-color="#3a3a3a"/><stop offset="1" stop-color="#888"/></linearGradient><mask id="{uid}pm" maskUnits="userSpaceOnUse" x="{x0:.0f}" y="{y0:.0f}" width="{W:.0f}" height="{H:.0f}"><rect x="{x0:.0f}" y="{y0:.0f}" width="{W:.0f}" height="{H:.0f}" fill="url(#{uid}pg)"/></mask></defs>'
             f'<path d="{front}" fill="#31457e" fill-opacity=".28" transform="translate({d * .3:.1f},{d * 2:.1f})" filter="url(#{uid}sh)"/>'
-            f'<path d="{front}" fill="url(#{uid}body)"/><g clip-path="url(#{uid}c)">{panes}'
+            f'<path d="{front}" fill="url(#{uid}body)"/><g clip-path="url(#{uid}c)"><g mask="url(#{uid}pm)">{panes}</g>'
             f'<path d="{quads["dark"]}" fill="{COL["dark"][0]}" fill-opacity="{COL["dark"][1]}"/><path d="{quads["steel"]}" fill="{COL["steel"][0]}" fill-opacity="{COL["steel"][1]}"/><path d="{quads["clear"]}" fill="#fff" fill-opacity=".34"/><path d="{quads["white"]}" fill="#fff" fill-opacity=".97"/>{gw}'
             f'<path d="{inner}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="{hair * 1.2:.1f}" stroke-linejoin="round"/><path d="{miters}" stroke="#fff" stroke-opacity=".9" stroke-width="{hair:.1f}"/></g>'
             f'<path d="{front}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="{hair * 3:.1f}" stroke-linejoin="round" filter="url(#{uid}gl)"/><path d="{front}" fill="none" stroke="#fff" stroke-width="{hair * 1.5:.1f}" stroke-linejoin="round"/>{gl}</svg>')
