@@ -70,7 +70,7 @@
 - `CLAUDE.md`：アップロード先のサーバーの使い方。
 
 ## まだ決まっていない・足りないこと
-- **2026-12-03 時点：リポジトリが非公開になり、GitHub Pages が止まっている（サイト全体が 404）。**依頼主が Settings → Pages を戻すまで、公開 URL は開けない。
+- 2026-12-03：リポジトリが一時非公開になり GitHub Pages が止まった（全体が 404）。依頼主が公開に戻し、Settings → Pages を GitHub Actions にして復旧。また 404 になったら、まずここを確かめる：https://github.com/cxelegy/stylist-works/settings/pages
 - どの版を本番にするか。本番の URL（いまは `index.html` が選ぶためのページ）。
 - 経歴・メール・Instagram の本物の内容。
 - ロゴ：透明ガラスの仕上げ（上の「いま進めていること」）。依頼主の 3 段階の評価はまだ届いていない。
