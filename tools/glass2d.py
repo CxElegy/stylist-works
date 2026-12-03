@@ -26,14 +26,14 @@ def polys(svg):
 def area(p): return sum(p[i][0] * p[(i + 1) % len(p)][1] - p[(i + 1) % len(p)][0] * p[i][1] for i in range(len(p))) / 2
 def D(p): return 'M' + 'L'.join(f'{x:.1f},{y:.1f}' for x, y in p) + 'Z'
 
-def glass(svg=None, depth=.012, seed=7, uid='g'):
+def glass(svg=None, depth=.02, seed=7, uid='g'):
     svg = svg or X.locked(); vb, P = polys(svg); rnd = random.Random(seed)
     x0, y0, W, H = vb; cx, cy = x0 + W / 2, y0 + H / 2
-    ex, ey = H * depth * .72, -H * depth                              # 奥の面：少し右上へずらした同じ形（横の辺の帯が太く、縦の辺の帯は細い）
+    ex, ey = H * depth * .8, -H * depth                              # 奥の面：少し右上へずらした同じ形（横の辺の帯が太く、縦の辺の帯は細い）
     back = lambda p: (p[0] + ex, p[1] + ey)
     hair = H * .0016; front = ''.join(D(p) for p in P); backd = ''.join(D([back(q) for q in p]) for p in P)
     # --- 側面の帯：辺ごとに四角。向き（外向きの法線）で色を決め、長い辺は途中で区切る
-    walls = {'white': '', 'clear': '', 'steel': '', 'dark': ''}; lines = ''
+    walls = {'white': '', 'clear': '', 'steel': '', 'dark': ''}; lines = ''; gw = ''; gdefs = ''; COL = {'white': ('#ffffff', .96), 'clear': ('#ffffff', .3), 'steel': ('#5f8aa8', .85), 'dark': ('#3d5a86', .8)}
     for p in P:
         s = 1 if area(p) > 0 else -1; n = len(p); i = 0
         while i < n:
@@ -53,11 +53,16 @@ def glass(svg=None, depth=.012, seed=7, uid='g'):
             for j in range(len(cuts) - 1):
                 t0, t1 = cuts[j], cuts[j + 1]; p0 = (a[0] + dx * t0, a[1] + dy * t0); p1 = (a[0] + dx * t1, a[1] + dy * t1)
                 tone = base if j % 2 == 0 else {'white': 'clear', 'clear': 'white', 'steel': 'white', 'dark': 'steel'}[base]
-                walls[tone] += D([p0, p1, back(p1), back(p0)])
+                if L * (t1 - t0) > H * .05:          # 長い帯は、端から端へ色が移る（白 → 鋼色 など）。手本の帯は平らな1色ではない
+                    other = {'white': 'steel', 'clear': 'white', 'steel': 'white', 'dark': 'clear'}[tone]; gid = f'{uid}w{len(gdefs)}'
+                    (c0, o0), (c1, o1) = COL[tone], COL[other]; mid = rnd.uniform(.35, .7)
+                    gdefs += f'<linearGradient id="{gid}" gradientUnits="userSpaceOnUse" x1="{p0[0]:.0f}" y1="{p0[1]:.0f}" x2="{p1[0]:.0f}" y2="{p1[1]:.0f}"><stop offset="0" stop-color="{c0}" stop-opacity="{o0}"/><stop offset="{mid:.2f}" stop-color="{c0}" stop-opacity="{o0}"/><stop offset="{min(.98, mid + .12):.2f}" stop-color="{c1}" stop-opacity="{o1}"/><stop offset="1" stop-color="{c1}" stop-opacity="{o1}"/></linearGradient>'
+                    gw += f'<path d="{D([p0, p1, back(p1), back(p0)])}" fill="url(#{gid})"/>'
+                else: walls[tone] += D([p0, p1, back(p1), back(p0)])
             i += 1
     # --- 面の上の白い区画：まっすぐな境目の斜めの板。濃さを変える
     panes = ''; diag = math.hypot(W, H)
-    for (pos, wd, ang, op, grad) in [(.18, .14, -62, .62, 1), (.47, .06, -62, .3, 0), (.6, .2, -60, .46, 1), (.9, .1, -63, .6, 1), (.3, .16, -24, .2, 0)]:
+    for (pos, wd, ang, op, grad) in [(.1, .22, -62, .6, 1), (.4, .09, -62, .34, 0), (.56, .26, -60, .52, 1), (.9, .16, -63, .58, 1), (.2, .3, -22, .22, 1), (.7, .2, -20, .16, 0)]:
         a = math.radians(ang); ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux
         ox, oy = x0 + W * pos - vx * 0, y0 + H * .5; c0 = (ox - ux * diag, oy - uy * diag); c1 = (ox + ux * diag, oy + uy * diag); w = W * wd
         quad = [c0, c1, (c1[0] + vx * w, c1[1] + vy * w), (c0[0] + vx * w, c0[1] + vy * w)]; gid = f'{uid}p{len(panes)}'
@@ -80,7 +85,7 @@ def glass(svg=None, depth=.012, seed=7, uid='g'):
         if len(picks) < 4 and all(math.hypot(b[0] - q[0], b[1] - q[1]) > H * .2 for q in picks): picks.append(b)
     gl = ''
     for j, (gx, gy) in enumerate(picks):
-        r = H * (.05 if j < 2 else .032); L = H * (.34 if j < 2 else .18)
+        r = H * (.09 if j < 2 else .055); L = H * (.42 if j < 2 else .24)
         gl += (f'<ellipse cx="{gx:.0f}" cy="{gy:.0f}" rx="{L:.0f}" ry="{hair * 2.2:.1f}" fill="url(#{uid}st)"/><ellipse cx="{gx:.0f}" cy="{gy:.0f}" rx="{hair * 1.8:.1f}" ry="{L * .32:.0f}" fill="url(#{uid}st)"/>'
                f'<circle cx="{gx:.0f}" cy="{gy:.0f}" r="{r:.0f}" fill="url(#{uid}co)"/>')
     d = H * .02; pad = H * .1
@@ -89,15 +94,20 @@ def glass(svg=None, depth=.012, seed=7, uid='g'):
             f'<radialGradient id="{uid}co"><stop offset="0" stop-color="#fff"/><stop offset=".12" stop-color="#fff" stop-opacity=".85"/><stop offset=".4" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
             f'<radialGradient id="{uid}st"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
             f'<linearGradient id="{uid}sg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fb0c8"/><stop offset=".5" stop-color="#3f6f8f"/><stop offset="1" stop-color="#a9c4dc"/></linearGradient>'
+            f'<linearGradient id="{uid}body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f9ff" stop-opacity=".5"/><stop offset=".55" stop-color="#e3ecf8" stop-opacity=".3"/><stop offset="1" stop-color="#f6f9ff" stop-opacity=".42"/></linearGradient>'
+            f'<filter id="{uid}gl" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="{hair * 2.2:.1f}"/></filter><filter id="{uid}is" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="{H * .008:.1f}"/></filter>{gdefs}'
             f'<filter id="{uid}sh" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="{d * .9:.1f}"/></filter>{"".join(re.findall(r"<linearGradient id=.g?p.*?</linearGradient>", ""))}</defs>'
             f'<path d="{front}" fill="#31457e" fill-opacity=".3" transform="translate({d * .4:.1f},{d * 2.2:.1f})" filter="url(#{uid}sh)"/>'
             f'<path d="{backd}" fill="#fff" fill-opacity=".1"/>'
             f'<path d="{walls["dark"]}" fill="#4a6690" fill-opacity=".7"/><path d="{walls["steel"]}" fill="url(#{uid}sg)" fill-opacity=".8"/>'
-            f'<path d="{walls["clear"]}" fill="#fff" fill-opacity=".34"/><path d="{walls["white"]}" fill="#fff" fill-opacity=".94"/>'
+            f'<path d="{walls["clear"]}" fill="#fff" fill-opacity=".34"/><path d="{walls["white"]}" fill="#fff" fill-opacity=".94"/>{gw}'
             f'<path d="{backd}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="{hair:.1f}" stroke-linejoin="round"/>'
-            f'<path d="{front}" fill="#fff" fill-opacity=".1"/><g clip-path="url(#{uid}c)">{panes}</g>'
+            # 面：後ろより白く冷たい「氷のような」体（手本の面ははっきり明るい）。右下の内側に、うすい青い影（厚み）
+            f'<path d="{front}" fill="url(#{uid}body)"/>'
+            f'<g clip-path="url(#{uid}c)"><g filter="url(#{uid}is)" transform="translate({-H * .006:.1f},{-H * .008:.1f})"><path d="{front}" fill="none" stroke="#3c5c94" stroke-opacity=".3" stroke-width="{H * .022:.1f}"/></g>{panes}</g>'
             f'<path d="{front}" fill="none" stroke="#33507e" stroke-opacity=".35" stroke-width="{hair * 2.6:.1f}" stroke-linejoin="round"/>'
-            f'<path d="{front}" fill="none" stroke="#fff" stroke-width="{hair * 1.4:.1f}" stroke-linejoin="round"/>{gl}</svg>')
+            f'<path d="{front}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="{hair * 5:.1f}" stroke-linejoin="round" filter="url(#{uid}gl)"/>'      # ふちの白い線のにじむ光
+            f'<path d="{front}" fill="none" stroke="#fff" stroke-width="{hair * 2.2:.1f}" stroke-linejoin="round"/>{gl}</svg>')
 
 if __name__ == '__main__':
     s = glass(); open(sys.argv[1] if len(sys.argv) > 1 else 'assets/logo/n1-glass.svg', 'w').write(s); print(len(s))
