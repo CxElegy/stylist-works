@@ -47,6 +47,7 @@
 | ロゴ | `logo.html` | ロゴ案の一覧（3 つのボタンで評価、質感のタブ） |
 | | `logo-glass.html` | **いまの本線**：N1 に手本「A」の透明ガラス（第4版＝平面の SVG、`tools/glass2d.py`。手本と並べて点検表つき） |
 | | `logo-materials.html` | 質感を細部まで再現した第2周（透明・アクリル・プリズム・樹脂。手本／再現／点検表／自己評価。`tools/glass2d.py`） |
+| | `logo-studio.html` | **透明ガラスのいまの本線**：three.js で厚みと面取りのある形を置き、白い板の照明と暗い板の環境で光を計算して正面から1枚撮る方式（`?l=A|N1B|N1&b=ref|photo|pattern`）。`logo-glass.html`（SVG で描く方式）は依頼主 4〜5 点で行きづまり |
 | | `logo-frost.html` | N1 のすりガラス（backdrop-filter を字の形で切り抜く。F1＝字がすりガラス、F2＝すりガラスの板＋白い字） |
 | | `logo-3d.html` | three.js の質感 7 種類（立体で回る版） |
 | | `logo-breakout.html` | 写真を太い字の中に入れ、切り抜いた人物が字の外へはみ出す版（`tools/logo_breakout.py`、位置の表 `data/cutbox.json`。手前の部分だけの切り抜きは `tools/depth_front.py` が奥行きを推定して作る → `images/breakout/`） |
