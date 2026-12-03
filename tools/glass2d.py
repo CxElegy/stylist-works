@@ -222,7 +222,7 @@ def glass_inset(svg=None, band=.013, seed=7, uid='g'):
                     gw += f'<path d="{D(q)}" fill="url(#{gid})"/>'
                 else: quads[tone] += D(q)
     diag = math.hypot(W, H); panes = ''
-    for k, (pos, wd, ang, op, grad) in enumerate([(.1, .22, -62, .55, 1), (.4, .09, -62, .3, 0), (.56, .26, -60, .46, 1), (.9, .16, -63, .52, 1), (.2, .3, -22, .2, 1)]):
+    for k, (pos, wd, ang, op, grad) in enumerate([(.1, .22, -62, .42, 1), (.4, .09, -62, .22, 0), (.56, .26, -60, .34, 1), (.9, .16, -63, .4, 1), (.2, .3, -22, .14, 1)]):
         a = math.radians(ang); ux, uy = math.cos(a), math.sin(a); vx, vy = -uy, ux; ox, oy = x0 + W * pos, y0 + H * .5
         c0 = (ox - ux * diag, oy - uy * diag); c1 = (ox + ux * diag, oy + uy * diag); ww = W * wd; quad = [c0, c1, (c1[0] + vx * ww, c1[1] + vy * ww), (c0[0] + vx * ww, c0[1] + vy * ww)]
         if grad:
@@ -239,8 +239,8 @@ def glass_inset(svg=None, band=.013, seed=7, uid='g'):
             if math.atan2(v1[0] * v2[1] - v1[1] * v2[0], v1[0] * v2[0] + v1[1] * v2[1]) * s > .9: cand.append((-(b[0] - x0) / W * .5 - (b[1] - y0) / H + rnd.random() * .2, b))
     cand.sort(reverse=True); picks = []
     for sc, b in cand:
-        if len(picks) < 4 and all(math.hypot(b[0] - q[0], b[1] - q[1]) > H * .2 for q in picks): picks.append(b)
-    gl = ''.join(f'<ellipse cx="{gx:.0f}" cy="{gy:.0f}" rx="{H * (.4 if j < 2 else .22):.0f}" ry="{hair * 2.2:.1f}" fill="url(#{uid}st)"/><ellipse cx="{gx:.0f}" cy="{gy:.0f}" rx="{hair * 1.8:.1f}" ry="{H * (.13 if j < 2 else .07):.0f}" fill="url(#{uid}st)"/><circle cx="{gx:.0f}" cy="{gy:.0f}" r="{H * (.08 if j < 2 else .05):.0f}" fill="url(#{uid}co)"/>' for j, (gx, gy) in enumerate(picks))
+        if len(picks) < 2 and all(math.hypot(b[0] - q[0], b[1] - q[1]) > H * .2 for q in picks): picks.append(b)
+    gl = ''.join(f'<ellipse cx="{gx:.0f}" cy="{gy:.0f}" rx="{H * .11:.0f}" ry="{hair * 1.4:.1f}" fill="url(#{uid}st)" opacity=".7"/><ellipse cx="{gx:.0f}" cy="{gy:.0f}" rx="{hair * 1.8:.1f}" ry="{H * .04:.0f}" fill="url(#{uid}st)" opacity=".6"/><circle cx="{gx:.0f}" cy="{gy:.0f}" r="{H * .028:.0f}" fill="url(#{uid}co)" opacity=".75"/>' for j, (gx, gy) in enumerate(picks))
     d = H * .02; pad = H * .1
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0 - pad:.0f} {y0 - pad:.0f} {W + 2 * pad:.0f} {H + 2 * pad:.0f}" role="img" aria-label="AKARI ITO"><defs><clipPath id="{uid}c"><path d="{front}"/></clipPath>'
             f'<radialGradient id="{uid}co"><stop offset="0" stop-color="#fff"/><stop offset=".12" stop-color="#fff" stop-opacity=".85"/><stop offset=".4" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
@@ -251,4 +251,4 @@ def glass_inset(svg=None, band=.013, seed=7, uid='g'):
             f'<path d="{front}" fill="url(#{uid}body)"/><g clip-path="url(#{uid}c)">{panes}'
             f'<path d="{quads["dark"]}" fill="{COL["dark"][0]}" fill-opacity="{COL["dark"][1]}"/><path d="{quads["steel"]}" fill="{COL["steel"][0]}" fill-opacity="{COL["steel"][1]}"/><path d="{quads["clear"]}" fill="#fff" fill-opacity=".34"/><path d="{quads["white"]}" fill="#fff" fill-opacity=".97"/>{gw}'
             f'<path d="{inner}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="{hair * 1.2:.1f}" stroke-linejoin="round"/><path d="{miters}" stroke="#fff" stroke-opacity=".9" stroke-width="{hair:.1f}"/></g>'
-            f'<path d="{front}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="{hair * 3:.1f}" stroke-linejoin="round" filter="url(#{uid}gl)"/><path d="{front}" fill="none" stroke="#fff" stroke-width="{hair * 1.5:.1f}" stroke-linejoin="round"/>{gl}</svg>')
+            f'<path d="{front}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="{hair * 3:.1f}" stroke-linejoin="round" filter="url(#{uid}gl)"/><path d="{front}" fill="none" stroke="#fff" stroke-width="{hair * 1.5:.1f}" stroke-linejoin="round"/>{gl}</svg>')
