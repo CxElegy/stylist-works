@@ -40,6 +40,7 @@
 | | `13-assets.html` | 素材待ちの 3 案（13J〜13L）の説明 |
 | ロゴ | `logo.html` | ロゴ案の一覧（3 つのボタンで評価、質感のタブ） |
 | | `logo-glass.html` | **いまの本線**：N1 に手本「A」の透明ガラス（正面・手本と並べて見比べ） |
+| | `logo-frost.html` | N1 のすりガラス（backdrop-filter を字の形で切り抜く。F1＝字がすりガラス、F2＝すりガラスの板＋白い字） |
 | | `logo-3d.html` | three.js の質感 7 種類（立体で回る版） |
 | | `logo-breakout.html` | 写真を太い字の中に入れ、切り抜いた人物が字の外へはみ出す版（`tools/logo_breakout.py`、位置の表 `data/cutbox.json`。手前の部分だけの切り抜きは `tools/depth_front.py` が奥行きを推定して作る → `images/breakout/`） |
 | | `logo-7.html`〜`logo-22.html` | 前の案 |

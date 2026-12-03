@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>AKARI ITO ロゴ N1：すりガラス</title><!--vfr-1-->
+<style>
+:root{--bg:#f3eee3;--ink:#111;--mute:#5b5750;--line:#d8d0c2}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:24px 14px 60px}h1{font-size:22px;line-height:1.3;margin:0 0 6px}h2{font-size:16px;margin:24px 0 8px;padding-top:12px;border-top:2px solid var(--ink)}
+.lead{color:var(--mute);margin:0 0 12px;max-width:54em;font-size:13px}.row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;align-items:center}.row b{font-size:12px;min-width:3.5em}
+button{font:inherit;font-size:13px;min-height:40px;padding:0 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;border-radius:0}button[aria-pressed="true"]{background:var(--ink);color:#fff}
+figure{margin:0;background:#fff;border:1px solid var(--line);padding:10px}figure img{display:block;width:100%;height:auto}figcaption{font-size:12px;color:var(--mute);margin-top:6px}figcaption b{color:var(--ink);margin-right:8px}
+.two{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}@media(min-width:900px){.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}a{color:inherit}
+
+/* ---------- 舞台：後ろの景色 ---------- */
+.stage{position:relative;aspect-ratio:4/3;overflow:hidden;background:#eceef2;isolation:isolate}
+.scene{position:absolute;inset:0}
+.scene.shapes{background:linear-gradient(#dfe2e8 1px,transparent 1px) 0 0/100% 7.5%,linear-gradient(90deg,#dfe2e8 1px,transparent 1px) 0 0/5.6% 100%,#eceef2}
+.scene.shapes i{position:absolute;display:block}
+.scene.pattern{background:#f3f0e9}
+.scene.photo{background:#ddd center 30%/cover no-repeat}
+.scene.wall{background:#f3f0e9;display:flex;gap:2.2%;padding:0 2.2%}
+.scene.wall .col{flex:1;display:flex;flex-direction:column;gap:14px;will-change:transform}
+.scene.wall img{display:block;width:100%;height:auto}
+@media (prefers-reduced-motion:no-preference){.scene.wall .col{animation:up 60s linear infinite}.scene.wall .col:nth-child(2n){animation-duration:78s}.scene.wall .col:nth-child(3n){animation-duration:48s}.scene.shapes i{animation:drift 14s ease-in-out infinite alternate}.scene.shapes i:nth-child(2n){animation-duration:19s;animation-direction:alternate-reverse}}
+@keyframes up{to{transform:translateY(-50%)}}@keyframes drift{to{translate:5% 4%}}
+
+/* ---------- すりガラスのロゴ ----------
+   .logo は N1 の縦横比の箱。層はすべてこの箱いっぱい。字の形は mask（--m）で切る。
+   ① 影（字の形、ぼかして下へ）② 板（任意）：後ろを強くぼかす＋白い膜 ③ 字：後ろをぼかす＋明るく＋白い膜 ④ ざらつき ⑤ ふちの光（左上が白、右下が少し暗い）⑥ 細い白いふち */
+.logo{position:absolute;left:50%;top:50%;width:62%;translate:-50% -50%;aspect-ratio:var(--ar)}
+.logo>*{position:absolute;inset:0}
+/* 注意：この中で mix-blend-mode を使うと、後ろをぼかす層が後ろを見られなくなる（Chromium） */
+.pane{inset:-16% -11%!important;border-radius:3.2vmin;-webkit-backdrop-filter:blur(26px) saturate(1.25);backdrop-filter:blur(26px) saturate(1.25);background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 0 0 1px rgba(255,255,255,.28),0 18px 40px -18px rgba(40,60,110,.35)}
+.pane::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--noise);opacity:.16}
+.shadow svg,.rim svg,.edge svg{display:block;width:100%;height:100%;overflow:visible}
+.body{-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;-webkit-backdrop-filter:blur(var(--blur)) saturate(1.3) brightness(1.12);backdrop-filter:blur(var(--blur)) saturate(1.3) brightness(1.12);background:linear-gradient(165deg,rgba(255,255,255,var(--w1)),rgba(255,255,255,var(--w2)))}
+.grain{-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat;background:var(--noise);opacity:.18}
+.k-letters{--blur:18px;--w1:.34;--w2:.14}
+.k-pane{--blur:6px;--w1:.9;--w2:.78}
+.k-pane .body{filter:blur(.6px)}
+.k-letters .pane{display:none}
+</style></head><body><main>
+<h1>ロゴ N1 を、すりガラスに</h1>
+<p class="lead">手本（小红书「设计师词典 25」の Frosted）をもう一度よく見て、作り直しました。今回はブラウザの「後ろをぼかす」仕組み（backdrop-filter）を字の形で切り抜いて使っています。後ろに何が来ても（動く写真でも）、その場で本物のようにぼけます。<a href="logo.html">ロゴ案の一覧へ戻る</a>／<a href="logo-glass.html">透明ガラスの版</a></p>
+<div class="row" id="r-bg"><b>後ろ</b></div>
+<div class="two">
+<figure><div class="stage" id="s1"></div><figcaption><b>F1</b>字そのものがすりガラス（後ろの色がにじんで透ける）</figcaption></figure>
+<figure><div class="stage" id="s2"></div><figcaption><b>F2</b>すりガラスの板の上に、白い字（手本と同じ作り）</figcaption></figure>
+</div>
+<h2>手本（参考）と、見て分かったこと</h2>
+<div class="two"><figure><img src="images/ref/glass/frosted-big.jpg" alt="手本 Frosted"><figcaption><b>手本</b>小红书「设计师词典 25｜透明与半透明质感」Frosted</figcaption></figure>
+<table><tr><th>手本で見たこと</th><th>どう作ったか</th></tr>
+<tr><td>板の後ろの形は、色だけが大きくにじむ（形は分からない）</td><td>後ろを 26px ぼかし、彩度を少し上げる</td></tr>
+<tr><td>板は全体に白い膜がかかり、上のふちが細く白く光る。角は丸い</td><td>白 16〜34% の膜、上のふちに白い線、角丸</td></tr>
+<tr><td>字は板より明るい、ほぼ白。でも後ろの色（青・緑）がうっすら乗る</td><td>字の所は白 78〜90%、後ろの色を少し通す</td></tr>
+<tr><td>字のふちは少しやわらかい。字のまわりの板が少し暗い（字の影）</td><td>字を 0.6px ぼかし、字の形の影を下へぼかして置く</td></tr>
+<tr><td>表面に細かいざらつき</td><td>細かいノイズを薄く重ねる</td></tr>
+<tr><td>（前の版の問題）three.js の「ざらつき」に任せたので、ぼけが粗く、ただの白っぽい字に見えた</td><td>ぼかしを自前の層にし、膜・ふちの光・影・ざらつきを別々に重ねた</td></tr></table></div>
+</main>
+<script src="data/logo3d.js"></script><script src="data/selection.js"></script><script src="data/thumbs.js"></script>
+<script>
+(function () {
+  var svg = window.LOGO3D.N1, vb = svg.match(/viewBox="([^"]+)"/)[1].split(/\s+/).map(Number), inner = svg.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "");
+  var ar = vb[2] / vb[3], VB = vb.join(" ");
+  function uri(s) { return 'url("data:image/svg+xml,' + encodeURIComponent(s) + '")'; }
+  var mask = uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + VB + '" preserveAspectRatio="none">' + inner.replace(/#000/g, "#fff") + '</svg>');
+  var noise = uri('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -.5"/></filter><rect width="220" height="220" filter="url(#n)"/></svg>');
+  var d = vb[3] * .012, uid = 0;
+  function logo(kind) {
+    uid++; var id = "L" + uid, el = document.createElement("div"); el.className = "logo k-" + kind; el.style.setProperty("--ar", ar); el.style.setProperty("--m", mask); el.style.setProperty("--noise", noise);
+    var S = function (cls, body) { return '<div class="' + cls + '"><svg viewBox="' + VB + '" preserveAspectRatio="none" aria-hidden="true">' + body + '</svg></div>'; };
+    var g = '<g id="' + id + 'g">' + inner + '</g>';
+    el.innerHTML =
+      S("shadow", '<defs>' + g + '<filter id="' + id + 'b" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="' + (d * (kind === "pane" ? 1.5 : 1.1)).toFixed(1) + '"/></filter></defs><use href="#' + id + 'g" fill="#2b3f78" fill-opacity="' + (kind === "pane" ? .3 : .34) + '" transform="translate(' + (d * .5).toFixed(1) + ',' + (d * 1.5).toFixed(1) + ')" filter="url(#' + id + 'b)"/>') +
+      '<div class="pane"></div><div class="body"></div><div class="grain"></div>' +
+      /* ふちの光：字の形から、右下へずらした字を引く → 左上のふち（白）。逆 → 右下のふち（暗い） */
+      S("rim", '<defs><filter id="' + id + 'f" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="' + (d * .12).toFixed(2) + '"/></filter>' +
+        '<mask id="' + id + 'hi" maskUnits="userSpaceOnUse" x="' + vb[0] + '" y="' + vb[1] + '" width="' + vb[2] + '" height="' + vb[3] + '"><use href="#' + id + 'g" fill="#fff"/><use href="#' + id + 'g" fill="#000" transform="translate(' + (d * .42).toFixed(1) + ',' + (d * .5).toFixed(1) + ')"/></mask>' +
+        '<mask id="' + id + 'lo" maskUnits="userSpaceOnUse" x="' + vb[0] + '" y="' + vb[1] + '" width="' + vb[2] + '" height="' + vb[3] + '"><use href="#' + id + 'g" fill="#fff"/><use href="#' + id + 'g" fill="#000" transform="translate(' + (-d * .42).toFixed(1) + ',' + (-d * .5).toFixed(1) + ')"/></mask></defs>' +
+        '<g filter="url(#' + id + 'f)"><rect x="' + vb[0] + '" y="' + vb[1] + '" width="' + vb[2] + '" height="' + vb[3] + '" fill="#fff" fill-opacity="' + (kind === "pane" ? .95 : .9) + '" mask="url(#' + id + 'hi)"/>' +
+        '<rect x="' + vb[0] + '" y="' + vb[1] + '" width="' + vb[2] + '" height="' + vb[3] + '" fill="#3a4f8c" fill-opacity="' + (kind === "pane" ? .16 : .26) + '" mask="url(#' + id + 'lo)"/></g>');
+    return el;
+  }
+  /* 後ろの景色 */
+  var lead = (window.SELECTION && window.SELECTION.groups ? [].concat.apply([], window.SELECTION.groups.map(function (g) { return g.items; })) : []), TH = window.THUMBS || {};
+  var SC = {
+    shapes: ["手本ふう", function (s) { s.className = "scene shapes"; s.innerHTML = '<i style="left:-4%;top:-22%;width:52%;aspect-ratio:1;border-radius:50%;background:#6ea5e6"></i><i style="left:58%;top:-8%;width:26%;aspect-ratio:1.15;background:#62bd9b;clip-path:polygon(50% 0,100% 100%,0 100%)"></i><i style="left:70%;top:66%;width:44%;aspect-ratio:1;border-radius:50%;background:#f39a8c"></i><i style="left:8%;top:74%;width:26%;aspect-ratio:1;border-radius:50%;background:#f4c84a"></i><i style="left:84%;top:4%;width:10%;aspect-ratio:1;background:radial-gradient(circle,#8a8f99 32%,transparent 34%) 0 0/33.3% 33.3%"></i>'; }],
+    wall: ["流れる写真", function (s) { s.className = "scene wall"; var n = 4, h = ""; for (var c = 0; c < n; c++) { var list = lead.filter(function (_, i) { return i % n === c; }).slice(0, 6), one = list.map(function (p) { return '<img src="' + (TH[p] || p) + '" alt="" loading="lazy">'; }).join(""); h += '<div class="col" style="margin-top:' + (-c * 9) + '%">' + one + one + '</div>'; } s.innerHTML = h; }],
+    photo: ["写真", function (s) { s.className = "scene photo"; s.style.backgroundImage = "url(images/tumblr/01-uniqlo-01.jpg)"; s.innerHTML = ""; }],
+    pattern: ["地紋", function (s) { s.className = "scene pattern"; var d = "", r, cx = [[0, 30], [60, 30], [30, 60], [30, 0], [-30, 0], [90, 0], [-30, 60], [90, 60]]; cx.forEach(function (c) { for (r = 30; r > 6; r -= 7.5) d += "M" + (c[0] - r) + "," + c[1] + "A" + r + "," + r + " 0 0 1 " + (c[0] + r) + "," + c[1]; }); s.style.backgroundImage = uri('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><path d="' + d + '" fill="none" stroke="#6b5f4a" stroke-opacity=".3" stroke-width=".8"/></svg>'); s.style.backgroundSize = "84px 84px"; s.innerHTML = ""; }]
+  };
+  var q = new URLSearchParams(location.search), bg = SC[q.get("b")] ? q.get("b") : "shapes", stages = [["s1", "letters"], ["s2", "pane"]].map(function (x) { var st = document.getElementById(x[0]), sc = document.createElement("div"); st.appendChild(sc); st.appendChild(logo(x[1])); return sc; });
+  var row = document.getElementById("r-bg"), bs = {};
+  function apply() { stages.forEach(function (s) { s.removeAttribute("style"); SC[bg][1](s); }); Object.keys(bs).forEach(function (k) { bs[k].setAttribute("aria-pressed", String(k === bg)); }); }
+  Object.keys(SC).forEach(function (k) { var b = document.createElement("button"); b.type = "button"; b.textContent = SC[k][0]; b.addEventListener("click", function () { bg = k; apply(); }); row.appendChild(b); bs[k] = b; });
+  apply(); window.__ready = true;
+})();
+</script></body></html>
