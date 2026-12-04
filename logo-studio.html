@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>AKARI ITO ロゴ：透明ガラス（スタジオで撮る方式）</title><!--vst-18-->
+<title>AKARI ITO ロゴ：透明ガラス（スタジオで撮る方式）</title><!--vst-20-->
 <style>
 :root{--bg:#f3eee3;--ink:#111;--mute:#5b5750;--line:#d8d0c2}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}
@@ -24,10 +24,11 @@ table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{b
 <tr><td>右向きの辺：白／とても濃い線／うすい鋼色／白</td><td>同じ組み方</td><td>○</td></tr>
 <tr><td>横の辺：字の太さの約 10% の帯。辺に沿って 白一色 → 水色 → 濃い紺 と変わる（測った値：紺 #586a7d〜#6a7d91、水色 #a5c4d6〜#b5d2e5）</td><td>同じ組み方・同じ色</td><td>○</td></tr>
 <tr><td>角はとがる</td><td>とがる</td><td>○</td></tr>
+<tr><td>澄んだガラスなので、裏のふちが面の中に細い平行線として透けて見える</td><td>裏のふちを少し内側・少し右下にずらして、細い線で重ねた</td><td>△（手本より弱い）</td></tr>
 <tr><td>小さな星形の光が辺の上に（依頼主：控えめに）</td><td>左の辺のなかほどと、横棒の左下の角に 2 つ</td><td>○</td></tr>
 <tr><td>後ろの丸がガラスごしにずれて見える</td><td>ずれる</td><td>△（ずれが手本より小さい）</td></tr>
 <tr><td>N1 の字でもガラスに見える</td><td>1 字ずつ同じ光の配置にした。太い所（I・T・O・A の右の脚）は見える</td><td>△（AKARI の細い線は線だけになる）</td></tr></table>
-<p class="lead" style="margin-top:10px">（第18版：横の辺を測り直した。白い線 2 本ではなく、辺に沿って白 → 水色 → 紺と変わる厚いガラスの切り口だった）（第17版：横棒の下の暗い区画が右の脚まで広がっていたのを止め、右の脚の白を「頂点から下へ広がる平らなくさび」に替え、右の辺の濃い線の強さを辺に沿って変えた）（第16版）手本と自分の絵を同じやり方で測って直しました（明るさを横一列ずつ読む）。わかったこと：手本の面は後ろとほぼ同じ明るさで、強い明暗はふちの細い線だけにある。左の辺の白い帯は、上では線 1 本、下の方では字の太さの 12〜20% と、辺に沿って幅が変わる（前の版はどこも同じ 10% で、白い縁取りの字に見えていた）。横棒の下の暗い区画は、縦の境目から右へ行くほど暗くなる（前の版は逆）。AKARI ITO は 1 字ずつ、手本の A と同じ光の配置をその字の大きさに合わせて使っています。自己評価（厳しめ）：A＝7、N1＝5.5。確認用の環境で描いた絵を見ているので、実際の端末での見え方は確かめられていません。</p>
+<p class="lead" style="margin-top:10px">（第20版：手本と並べて拡大したら、面の中に辺と平行な細い線（裏のふちが透けたもの）があった。これを足し、横の辺の紺は短い区間だけにした（手本の足の下を測ると紺は 20px ほどだけ））（第18版：横の辺を測り直した。白い線 2 本ではなく、辺に沿って白 → 水色 → 紺と変わる厚いガラスの切り口だった）（第17版：横棒の下の暗い区画が右の脚まで広がっていたのを止め、右の脚の白を「頂点から下へ広がる平らなくさび」に替え、右の辺の濃い線の強さを辺に沿って変えた）（第16版）手本と自分の絵を同じやり方で測って直しました（明るさを横一列ずつ読む）。わかったこと：手本の面は後ろとほぼ同じ明るさで、強い明暗はふちの細い線だけにある。左の辺の白い帯は、上では線 1 本、下の方では字の太さの 12〜20% と、辺に沿って幅が変わる（前の版はどこも同じ 10% で、白い縁取りの字に見えていた）。横棒の下の暗い区画は、縦の境目から右へ行くほど暗くなる（前の版は逆）。AKARI ITO は 1 字ずつ、手本の A と同じ光の配置をその字の大きさに合わせて使っています。自己評価（厳しめ）：A＝7、N1＝6。確認用の環境で描いた絵を見ているので、実際の端末での見え方は確かめられていません。</p>
 </main>
 <script src="data/logo3d.js"></script>
 <script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js"}}</script>
@@ -85,13 +86,13 @@ void main(){
   vec3 W1 = vec3(0.985, 0.99, 1.0), deep = mix(vec3(0.10, 0.16, 0.24), c, 1.0 - dka), steel = mix(vec3(0.42, 0.50, 0.62), c, 1.0 - dka), pale = mix(c, W1, 0.42);
   #define B(a, b) (smoothstep(a - w, a + w, r) * (1.0 - smoothstep(b - w, b + w, r)))
   /* 帯の幅は辺に沿って変わる（手本：左の辺の白は、上では線 1 本、下の方では字の太さの 12〜20%） */
-  float wv = smoothstep(-0.35, 0.75, sin(0.9 * dot(p, vec2(-d2.y, d2.x)) - 1.86 + 3.0 * d2.y + gs * 4.0));   /* 辺ごとに、その辺に沿って */ float e = mix(0.16, 0.97, wv);
+  float wv = smoothstep(-0.35, 0.75, sin(0.9 * dot(p, vec2(-d2.y, d2.x)) - 1.86 + 3.0 * d2.y + gs * 4.0));   /* 辺ごとに、その辺に沿って */ float e = mix(0.16, 0.85, wv);
   vec3 cl = mix(W1, c * 0.8, B(-1.0, 0.06)); cl = mix(cl, mix(c, W1, 0.22), smoothstep(e - w, e + w, r)); cl = mix(cl, W1, 0.9 * B(0.90, 0.96));                         /* 左向き：濃い細い線＋広い白 */
   vec3 cr = W1; float e2 = mix(0.30, 0.62, wv); float dv = mix(0.45, 1.0, smoothstep(-0.5, 0.6, sin(1.3 * dot(p, vec2(-d2.y, d2.x)) + 0.8 + gs * 3.0))); cr = mix(cr, mix(deep, steel, smoothstep(0.24, e2, r)), dv * B(0.14, e2)); cr = mix(cr, pale, B(e2, 0.80)); cr = mix(cr, W1, B(0.80, 0.92)); cr = mix(cr, pale, B(0.92, 2.0));   /* 右向き：白／濃い／うす鋼／白 */
   /* 横向きの辺（手本を測った値）：字の太さの約 10% の帯。辺に沿って 白一色 → 水色 → 濃い紺 と変わる。外と内のふちに白い細い線 */
   float hv = smoothstep(-0.9, 0.9, p.x - 0.35 + 0.35 * sin(p.x * 1.7 + gs * 5.0));
   vec3 cyan = mix(vec3(0.68, 0.80, 0.88), c, 1.0 - dka), navy = mix(vec3(0.36, 0.45, 0.55), c, 1.0 - dka);
-  vec3 core = mix(W1, cyan, smoothstep(0.0, 0.5, hv)); core = mix(core, navy, smoothstep(0.5, 1.0, hv));
+  vec3 core = mix(W1, cyan, smoothstep(0.0, 0.5, hv)); core = mix(core, navy, smoothstep(0.55, 0.95, hv) * smoothstep(0.1, 0.6, sin(p.x * 2.6 + 0.6 + gs * 3.0)));   /* 紺は短い区間だけ（手本：右の足の下でも 20px ほど） */
   vec3 ch = mix(core, W1, B(0.04, 0.16)); ch = mix(ch, W1, B(0.84, 0.95)); ch = mix(ch, c * 0.82, B(-1.0, 0.04)); ch = mix(ch, mix(c, W1, 0.2), B(0.95, 2.0));
   vec3 rimc = cl * lft + cr * rgt + ch * hor;
   /* 厚み（横の辺で少し見える）：白 2 本と、間のうすい帯 */
@@ -100,14 +101,23 @@ void main(){
   vec3 col = mix(face, mix(rimc, slab, side), bev);
   gl_FragColor = vec4(col, 1.0); }` });
 
+/* 奥の面のふち：澄んだガラスなので、裏側のふちが少し内側・少しずれて透けて見える（手本の面の中の細い平行線） */
+const ghostMat = new THREE.ShaderMaterial({ uniforms: { zc: { value: 0 }, bvw: { value: 1 }, ga: { value: Number(q.get("ga") || .5) } }, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+  vertexShader: "varying vec3 vO; varying vec3 vN; void main(){ vO = position; vN = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+  fragmentShader: `uniform float zc; uniform float bvw; uniform float ga; varying vec3 vO; varying vec3 vN;
+void main(){ if (abs(vN.z) > 0.97 || vO.z < zc - 0.001) discard; float r = clamp((vO.z - zc) / bvw, 0.0, 1.0); float w = max(fwidth(r), 0.03);
+  float l1 = smoothstep(0.02 - w, 0.02 + w, r) * (1.0 - smoothstep(0.12 - w, 0.12 + w, r)), l2 = smoothstep(0.30 - w, 0.30 + w, r) * (1.0 - smoothstep(0.36 - w, 0.36 + w, r));
+  vec2 d2 = normalize(vN.xy + vec2(1e-5)); float lit = smoothstep(-0.3, 0.6, -d2.x + 0.3 * d2.y);
+  vec3 col = mix(vec3(0.30, 0.40, 0.54), vec3(1.0), mix(0.35, 1.0, lit)); float a = ga * (l1 * mix(0.5, 0.9, lit) + 0.45 * l2);
+  if (a < 0.003) discard; gl_FragColor = vec4(col, a); }` });
 function build() {
   if (edges) { scene.remove(edges); edges.children[0].geometry.dispose(); }
   const data = new SVGLoader().parse(window.LOGO3D[logo + "U"]), shapes = []; data.paths.forEach((p) => SVGLoader.createShapes(p).forEach((s) => shapes.push(s)));
   const f0 = new THREE.ShapeGeometry(shapes, 24); f0.computeBoundingBox(); const bb = f0.boundingBox, W = bb.max.x - bb.min.x, H = bb.max.y - bb.min.y, k = Math.min(10.5 / W, 8.6 / H), ox = bb.min.x + W / 2, oy = bb.min.y + H / 2; f0.dispose();
   const thin = logo === "A" ? 1 : logo === "N1B" ? .42 : .26, depth = 1.5 * (logo === "A" ? 1 : .22), bv = logo === "A" ? .32 : .095;
-  meshes.forEach((m) => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); meshes = [];
+  meshes.forEach((m) => { scene.remove(m); m.geometry.dispose(); if (m.material !== ghostMat) m.material.dispose(); }); meshes = [];
   const SH = ["bgT", "bgRep", "bgOff", "fg", "seed", "zc", "bvw", "dep", "dka", "sc"];
-  reflMat.uniforms.zc.value = depth / 2; reflMat.uniforms.bvw.value = bv; reflMat.uniforms.dep.value = depth; reflMat.uniforms.dka.value = logo === "A" ? 1 : .5;
+  reflMat.uniforms.zc.value = depth / 2; reflMat.uniforms.bvw.value = bv; ghostMat.uniforms.zc.value = depth / 2; ghostMat.uniforms.bvw.value = bv; reflMat.uniforms.dep.value = depth; reflMat.uniforms.dka.value = logo === "A" ? 1 : .5;
   shapes.forEach((sh, gi) => {
     const geo = new THREE.ExtrudeGeometry(sh, { depth: depth / k, curveSegments: 28, bevelEnabled: true, bevelThickness: bv / k, bevelSize: bv / k, bevelOffset: -bv / k, bevelSegments: 1 });
     geo.translate(-ox, -oy, -depth / k / 2); geo.scale(k, -k, k);
@@ -117,6 +127,9 @@ function build() {
     /* 1 字ずつ、手本の A と同じ光の配置を、その字の大きさに合わせて使う */
     m.uniforms.lc.value.set((b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2); m.uniforms.ls.value = (b.max.y - b.min.y) / 8.6; m.uniforms.gs.value = logo === "A" ? 0 : [0, .35, -.25, .5, -.4, .2, -.15, .45][gi % 8];
     const me = new THREE.Mesh(geo, m); me.rotation.x = -.04; scene.add(me); meshes.push(me);
+    const gap = logo === "A" ? .2 : .03, gg = new THREE.ExtrudeGeometry(sh, { depth: depth / k, curveSegments: 28, bevelEnabled: true, bevelThickness: bv / k, bevelSize: bv / k, bevelOffset: -(bv + gap) / k, bevelSegments: 1 });
+    gg.translate(-ox, -oy, -depth / k / 2); gg.scale(k, -k, k); { const a2 = gg.attributes.position.array; for (let i = 0; i < a2.length; i += 9) for (let j = 0; j < 3; j++) { const t = a2[i + j]; a2[i + j] = a2[i + 6 + j]; a2[i + 6 + j] = t; } } gg.computeVertexNormals();
+    const gh = new THREE.Mesh(gg, ghostMat); gh.rotation.x = -.04; gh.position.set(.04 * (logo === "A" ? 1 : .3), -.06 * (logo === "A" ? 1 : .3), 0); gh.renderOrder = 7; scene.add(gh); meshes.push(gh);
   });
   mesh = meshes[0];
   /* 面取りの稜線：ガラスの角は細く鋭く光る */
