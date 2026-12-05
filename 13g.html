@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Akari Ito — Stylist</title><!--v13g-2-->
+<link rel="preload" href="assets/fonts/bodoni-moda-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 13G：小红书「绝美提示词分享（3:4 竖版诗意复古印刷海报）」をもとにした版。AI で絵を作らず、本人の写真とコードで組む。
+   手本 4 枚に共通する部品（数えた値）：
+   ・上の約 1/3 は暖かい白の余白。左上に小さなタイプライター体の 2 行×2 組（幅の約 2.6%）
+   ・右上に元の写真の縮小（幅の 15〜18%、細い枠、切らない）、下に字間の広い「ORIGINAL」
+   ・まん中に大文字 1 語、コントラストの強いセリフ、幅いっぱい（左右の余白 3〜5%）
+   ・写真の主体が下から伸びて、大文字の後ろ→前に出て、字の上へはっきり突き出る。背景は大文字のあたりで紙に溶ける（横一直線の境目は無い）
+   ・大文字の色は写真から取る。大文字と写真に CMY の網点（暗いところほど大きい、少し版ずれ）。主体は写真のまま */
+@font-face { font-family: "Bodoni Moda"; src: url(assets/fonts/bodoni-moda-700-latin.woff2) format("woff2"); font-weight: 700; font-display: block; }
+:root { --paper: #f1e9d8; --ink: #2a2a28; --type: "Courier New", Courier, ui-monospace, monospace; }
+* { box-sizing: border-box; }
+html { background: #e9e0cd; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font: 400 12px/1.6 var(--type); }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+main { width: min(100vw, 560px); margin: 0 auto; padding: 0 0 10vh; }
+.poster { position: relative; background: var(--paper); margin: 0 0 8vh; }
+.poster canvas { display: block; width: 100%; height: auto; }
+.poem { position: absolute; left: 6%; top: 6.5%; margin: 0; font: 400 clamp(10.5px, 2.7vw, 14px)/1.55 var(--type); white-space: pre-line; max-width: 58%; }
+.orig { position: absolute; right: 5%; top: 3.6%; width: 17%; text-align: center; }
+.orig img { display: block; width: 100%; height: auto; border: 1px solid currentColor; padding: 2px; background: var(--paper); }
+.orig span { display: block; margin-top: 5px; font: 400 clamp(8px, 1.9vw, 10.5px)/1 var(--type); letter-spacing: .22em; }
+.under { display: flex; justify-content: space-between; padding: 10px 6% 0; font: 400 11px/1 var(--type); position: absolute; left: 0; right: 0; top: 100%; }
+.under button { text-decoration: underline; text-underline-offset: 3px; }
+.contact { padding: 16vh 6% 18vh; text-align: center; }
+.contact p { margin: 0 0 10px; }
+.contact .big { font: 700 clamp(44px, 15vw, 84px)/1 "Bodoni Moda", serif; margin: 0 0 7vh; color: #49586a; letter-spacing: -.01em; }
+.contact .mail { font-size: 15px; }
+/* 拡大 */
+.lb { position: fixed; inset: 0; z-index: 60; background: var(--paper); display: none; }
+.lb.open { display: block; }
+.lb figure { position: absolute; inset: 9vh 4vw 11vh; margin: 0; display: flex; align-items: center; justify-content: center; }
+.lb img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.lb .lb-n { position: absolute; bottom: calc(3.6vh + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); margin: 0; }
+.lb .lb-x { position: absolute; top: calc(3.3vh + env(safe-area-inset-top)); right: 4vw; padding: 10px; margin: -10px; }
+.lb .lb-t { position: absolute; top: calc(3.3vh + env(safe-area-inset-top)); left: 4vw; margin: 0; }
+.lb .lb-p, .lb .lb-q { position: absolute; top: 12vh; bottom: 12vh; width: 30%; }
+.lb .lb-p { left: 0; } .lb .lb-q { right: 0; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="拡大">
+  <p class="lb-t" id="lb-t"></p><button class="lb-x" id="lb-x" type="button">Close</button>
+  <figure><img id="lb-img" alt=""></figure>
+  <button class="lb-p" id="lb-p" type="button"><span class="vh">前へ</span></button><button class="lb-q" id="lb-q" type="button"><span class="vh">次へ</span></button>
+  <p class="lb-n" id="lb-n"></p>
+</div>
+<script src="data/sizes.js"></script>
+<script src="data/selection.js"></script>
+<script src="data/profile.js"></script>
+<script src="data/cutouts.js"></script>
+<script>
+(function () {
+  "use strict";
+  var P = window.PROFILE || {}, SEL = window.SELECTION || {}, SZ = window.SIZES || {}, CUT = window.CUTOUTS || {};
+  /* 切り抜きが元の写真のどこにあるか（data/cutbox.json と同じ値） */
+  var BOX = { "images/works/personal-04.jpg": [0.0776, 0.0554, 0.9436, 1.0], "images/works/personal-01.jpg": [0.1292, 0.1688, 0.9625, 0.9222],
+    "images/tumblr/01-uniqlo-04.jpg": [0, 0.0288, 1, 1], "images/tumblr/07-global-work-01.jpg": null, "images/tumblr/04-elura-07.jpg": null,
+    "images/tumblr/06-kids-04.jpg": null, "images/tumblr/08-test-shoot-07.jpg": null };
+  /* ポスターにする写真（主体の頭の上に余白がある写真を、ジャンルごとに 1 枚） */
+  var PICK = { beauty: "images/works/personal-01.jpg", casual: "images/tumblr/01-uniqlo-04.jpg", elegance: "images/tumblr/07-global-work-01.jpg",
+    portrait: "images/tumblr/04-elura-07.jpg", kids: "images/tumblr/06-kids-04.jpg", editorial: "images/tumblr/08-test-shoot-07.jpg" };
+  var HERO = "images/tumblr/07-global-work-02.jpg";   /* はじめ：背景が無地で、名前が読める写真 */
+  function $(id) { return document.getElementById(id); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function load(src) { return new Promise(function (ok, ng) { var i = new Image(); i.decoding = "async"; i.onload = function () { ok(i); }; i.onerror = ng; i.src = src; }); }
+  function sm(a, b, x) { var t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+
+  /* 大文字の色：写真の中で、彩りがあって中くらいの明るさの色を取り、紙の上で読める濃さまで沈める */
+  function pickColor(img) {
+    var c = document.createElement("canvas"), w = 40, h = Math.round(40 * img.height / img.width); c.width = w; c.height = h;
+    var g = c.getContext("2d"); g.drawImage(img, 0, 0, w, h); var d = g.getImageData(0, 0, w, h).data, bins = {}, best = null;
+    for (var i = 0; i < d.length; i += 4) {
+      var r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255, mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1));
+      if (s < .18 || l < .18 || l > .78) continue;
+      var hh = mx === r ? ((gg - b) / (mx - mn) + 6) % 6 : mx === gg ? (b - r) / (mx - mn) + 2 : (r - gg) / (mx - mn) + 4, k = Math.floor(hh * 4);
+      var o = bins[k] || (bins[k] = { w: 0, r: 0, g: 0, b: 0 }), wt = s; o.w += wt; o.r += r * wt; o.g += gg * wt; o.b += b * wt;
+    }
+    for (var k in bins) if (!best || bins[k].w > best.w) best = bins[k];
+    var col = best ? [best.r / best.w, best.g / best.w, best.b / best.w] : [.32, .36, .42];
+    var L = .299 * col[0] + .587 * col[1] + .114 * col[2], f = Math.min(1, .40 / Math.max(L, .01));   /* 明るさ 0.40 まで沈める */
+    return col.map(function (v) { return Math.round(255 * Math.min(1, v * f)); });
+  }
+
+  /* 網点：セルごとの色から、C・M・Y の丸を版ずれさせて掛け合わせる（暗いところほど大きい） */
+  function halftone(g, src, x, y, w, h, cell, alpha, mask) {
+    var sw = Math.max(1, Math.round(w / cell)), sh = Math.max(1, Math.round(h / cell)), t = document.createElement("canvas"); t.width = sw; t.height = sh;
+    var tg = t.getContext("2d"); tg.drawImage(src, 0, 0, sw, sh); var d = tg.getImageData(0, 0, sw, sh).data;
+    var inks = [[0, 168, 228, .55, 0], [230, 0, 126, .45, .55], [255, 226, 0, -.4, -.35]];
+    g.save(); g.globalCompositeOperation = "multiply"; g.globalAlpha = alpha;
+    inks.forEach(function (ink, n) {
+      g.fillStyle = "rgb(" + ink[0] + "," + ink[1] + "," + ink[2] + ")"; g.beginPath();
+      for (var j = 0; j < sh; j++) for (var i = 0; i < sw; i++) {
+        var p = (j * sw + i) * 4; if (d[p + 3] < 20) continue; if (mask && !mask(i / sw, j / sh)) continue;
+        var v = Math.max(0, (1 - d[p + n] / 255) - .1) / .9; v = Math.pow(v, 1.15); if (v < .03) continue;   /* 明るい所は点がほとんど無い（暗密亮疏） */
+        var r = cell * .62 * Math.sqrt(v), cx = x + (i + .5 + (j % 2) * .5) * (w / sw) + ink[3] * cell * .25, cy = y + (j + .5) * (h / sh) + ink[4] * cell * .25;
+        g.moveTo(cx + r, cy); g.arc(cx, cy, r, 0, 6.2832);
+      }
+      g.fill();
+    });
+    g.restore();
+  }
+
+  /* 切り抜きの形から首の高さを探す：頭のいちばん広い行より下で、いちばん細い行（主体の高さに対する割合） */
+  function neckOf(cut) {
+    var w = 80, h = Math.round(80 * cut.height / cut.width), c = document.createElement("canvas"); c.width = w; c.height = h;
+    var g = c.getContext("2d"); g.drawImage(cut, 0, 0, w, h); var d = g.getImageData(0, 0, w, h).data, rw = [];
+    for (var y = 0; y < h; y++) { var a = -1, b = -1; for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) { if (a < 0) a = x; b = x; } rw.push(a < 0 ? 0 : b - a + 1); }
+    var top = 0; while (top < h && rw[top] === 0) top++;
+    var hm = top, end = Math.round(h * .16); for (var y2 = top; y2 < end; y2++) if (rw[y2] > rw[hm]) hm = y2;
+    var nk = hm, lim = Math.round(h * .34); for (var y3 = hm; y3 < lim; y3++) if (rw[y3] < rw[nk]) nk = y3;
+    if (rw[nk] > rw[hm] * .82) return (top + (lim - top) * .88) / h;   /* 首が見つからない（髪で隠れている等）：肩のあたり */
+    return nk / h;
+  }
+  function render(po) {
+    var wrap = po.wrap, W = wrap.clientWidth; if (!W) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), img = po.img, cut = po.cut, box = po.box;
+    var phH = W * img.height / img.width, headTop0 = box[1] * phH, subjH = (box[3] - box[1]) * phH;
+    var T = Math.max(.30 * W, .46 * W - headTop0), H = T + phH;
+    var cv = po.cv; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); var g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    /* 紙 */
+    g.fillStyle = "#f1e9d8"; g.fillRect(0, 0, W, H);
+    /* 大文字の大きさ：幅の 94% に合わせる */
+    g.font = "700 100px 'Bodoni Moda'"; var m = g.measureText(po.word), fs = 100 * W * .94 / m.width; g.font = "700 " + fs + "px 'Bodoni Moda'";
+    var mH = g.measureText("H"), cap = mH.actualBoundingBoxAscent || fs * .7;
+    var headTop = T + headTop0, clear = Math.min(.17 * W, Math.max(.07 * W, .12 * subjH));
+    if (po.neck != null) clear = Math.max(.05 * W, po.neck * subjH + .01 * W);   /* 首の位置（切り抜きの形から）より下に字を置く：顔に字をかけない */
+    var wordTop = headTop + clear, base = wordTop + cap;
+    /* 写真（暖かい白を少し混ぜ、網点を掛ける） */
+    var ph = document.createElement("canvas"); ph.width = Math.round(W * dpr); ph.height = Math.round(phH * dpr); var pg = ph.getContext("2d"); pg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pg.fillStyle = "#f1e9d8"; pg.fillRect(0, 0, W, phH); pg.globalAlpha = .86; pg.drawImage(img, 0, 0, W, phH); pg.globalAlpha = 1;
+    halftone(pg, img, 0, 0, W, phH, Math.max(3.2, W / 120), .42);
+    pg.globalCompositeOperation = "multiply"; pg.fillStyle = "#f1e9d8"; pg.fillRect(0, 0, W, phH); pg.globalCompositeOperation = "source-over";   /* 白い所を紙の色に：紙との境目が見えない。全体が少し古い印刷の暖色に */
+    g.drawImage(ph, 0, T, W, phH);
+    /* 背景を紙に溶かす：大文字のあたりで、紙色の網点が上へ行くほど大きくなる。明るい所（空・壁）ほど早く溶ける。横一直線の境目は作らない */
+    var f0 = wordTop + cap * .05, f1 = wordTop + cap * 1.05, c2 = Math.max(4, W / 90), lum = document.createElement("canvas"), lw = Math.round(W / c2), lh = Math.round(phH / c2);
+    lum.width = lw; lum.height = lh; var lg = lum.getContext("2d"); lg.drawImage(img, 0, 0, lw, lh); var ld = lg.getImageData(0, 0, lw, lh).data;
+    g.fillStyle = "#f1e9d8"; g.fillRect(0, 0, W, Math.max(T, f0 - c2 * 3)); g.beginPath();
+    for (var y = Math.max(T, f0 - c2 * 3); y < f1 + c2; y += c2) for (var x = 0; x < W + c2; x += c2) {
+      var xi = Math.min(lw - 1, Math.floor(x / c2)), yi = Math.min(lh - 1, Math.max(0, Math.floor((y - T) / c2))), p = (yi * lw + xi) * 4;
+      var L = (.3 * ld[p] + .59 * ld[p + 1] + .11 * ld[p + 2]) / 255, t = sm(f0, f1, y + (L - .5) * -.9 * cap) , r = c2 * .74 * (1 - t);
+      if (r < .3) continue; var cx = x + ((Math.floor(y / c2) % 2) ? c2 * .5 : 0); g.moveTo(cx + r, y); g.arc(cx, y, r, 0, 6.2832);
+    }
+    g.fill();
+    /* 大文字：写真の色。網点を中に。下の写真が字の中に少し透ける（掛け合わせ） */
+    var wd = document.createElement("canvas"); wd.width = cv.width; wd.height = cv.height; var wg = wd.getContext("2d"); wg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var col = po.col; wg.font = "700 " + fs + "px 'Bodoni Moda'"; wg.textAlign = "center"; wg.textBaseline = "alphabetic";
+    var y0w = wordTop - cap * .15, hw = cap * 1.45;
+    wg.fillStyle = "rgb(" + col.map(function (v) { return Math.round(v + (241 - v) * .38); }).join(",") + ")"; wg.fillRect(0, y0w, W, hw);
+    var solid = document.createElement("canvas"); solid.width = 8; solid.height = 8; var sg = solid.getContext("2d"); sg.fillStyle = "rgb(" + col.join(",") + ")"; sg.fillRect(0, 0, 8, 8);
+    halftone(wg, solid, 0, y0w, W, hw, Math.max(3, W / 130), .8);
+    wg.globalCompositeOperation = "destination-in"; wg.fillStyle = "#000"; wg.fillText(po.word, W / 2, base); wg.globalCompositeOperation = "source-over";   /* 網点を字の形だけ残す */
+    /* 主体：写真のまま（網点なし）。頭は大文字の上へ突き出る */
+    var bx = box[0] * W, by = T + box[1] * phH, bw = (box[2] - box[0]) * W, bh = (box[3] - box[1]) * phH;
+    if (cut) { var cw = document.createElement("canvas"); cw.width = Math.max(1, Math.round(bw * dpr)); cw.height = Math.max(1, Math.round(bh * dpr)); var cg = cw.getContext("2d");
+      cg.drawImage(cut, 0, 0, cw.width, cw.height); cg.globalCompositeOperation = "multiply"; cg.fillStyle = "#f6efe2"; cg.fillRect(0, 0, cw.width, cw.height);
+      cg.globalCompositeOperation = "destination-in"; cg.drawImage(cut, 0, 0, cw.width, cw.height); g.drawImage(cw, bx, by, bw, bh); }   /* 主体も同じ紙の光で少しだけ暖かく（網点はかけない） */
+    /* 大文字は主体の前を「半分の濃さ」で横切る：主体は透けて見え、字は読める（手本：遮挡有分寸，大字须始终可读） */
+    if (cut) { wg.save(); wg.setTransform(1, 0, 0, 1, 0, 0); wg.globalCompositeOperation = "destination-out"; wg.globalAlpha = .35; wg.drawImage(cut, bx * dpr, by * dpr, bw * dpr, bh * dpr); wg.restore(); }
+    g.save(); g.globalCompositeOperation = "multiply"; g.drawImage(wd, 0, 0, W, H); g.restore();
+    /* 紙の細かな粒 */
+    g.save(); g.globalAlpha = .05; for (var k = 0; k < W * H / 60; k++) { g.fillStyle = Math.random() < .5 ? "#000" : "#fff"; g.fillRect(Math.random() * W, Math.random() * H, 1, 1); } g.restore();
+    /* 文字の色：大文字と同じ色系の 1 段濃い色 */
+    var dk = "rgb(" + col.map(function (v) { return Math.round(v * .62); }).join(",") + ")"; po.sec.style.color = dk;
+    po.sec.querySelector(".orig img").style.borderColor = dk;
+  }
+
+  var main = $("main"), posters = [];
+  function poster(src, word, lines, title, list) {
+    var sec = el("section", "poster"), cv = el("canvas"); cv.setAttribute("role", "img"); cv.setAttribute("aria-label", word);
+    var wrap = el("div"); wrap.appendChild(cv); sec.appendChild(wrap);
+    sec.appendChild(el("p", "poem", lines));
+    var o = el("button", "orig"); o.type = "button"; o.setAttribute("aria-label", title + " の元の写真を拡大");
+    var t = el("img"); t.src = src; t.alt = ""; var s = SZ[src]; if (s) { t.width = s[0]; t.height = s[1]; } o.appendChild(t); o.appendChild(el("span", "", "ORIGINAL"));
+    o.addEventListener("click", function () { openLB([src], 0, title); }); sec.appendChild(o);
+    if (list) { var u = el("div", "under"); u.appendChild(el("span", "", title)); var b = el("button", "", "All " + pad(list.length)); b.type = "button"; b.addEventListener("click", function () { openLB(list, 0, title); }); u.appendChild(b); sec.appendChild(u); }
+    main.appendChild(sec);
+    var c = CUT[src], po = { sec: sec, wrap: wrap, cv: cv, word: word };
+    var s2 = SZ[src] || [3, 4]; cv.style.aspectRatio = "1 / " + (.46 + s2[1] / s2[0]).toFixed(3);   /* 読みこみ前の高さの目安（ページが跳ねないように） */
+    Promise.all([load(src), c ? load(c.src) : Promise.resolve(null), document.fonts.load("700 100px 'Bodoni Moda'")]).then(function (r) {
+      po.img = r[0]; po.cut = r[1]; if (r[1]) po.neck = neckOf(r[1]); po.box = BOX[src] || po.boxGuess || [0, 0, 1, 1]; po.col = pickColor(r[0]); cv.style.aspectRatio = ""; render(po); posters.push(po);
+    });
+    return po;
+  }
+
+  /* data/cutbox.json から、残りの切り抜きの位置を読む */
+  fetch("data/cutbox.json").then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (cb) {
+    Object.keys(cb).forEach(function (k) { BOX[k] = cb[k]; });
+    var lead = (P.lead || "").split("。").filter(Boolean).map(function (x) { return x + "。"; });
+    poster(HERO, (P.nameEn || "").toUpperCase(), lead.join("\n\n"), P.nameEn || "", null);
+    (SEL.groups || []).forEach(function (g) { var src = PICK[g.id]; if (!src || !g.items) return; poster(src, g.en.toUpperCase(), g.title + "\n" + pad(g.items.length) + " works", g.en, g.items); });
+    var c = el("section", "poster contact"); c.id = "contact";
+    c.appendChild(el("p", "big", "Contact")); c.appendChild(el("p", "", P.nameJa || "")); c.appendChild(el("p", "", (P.nameEn || "") + ", " + (P.role || "")));
+    if (P.email) { var a = el("a", "mail", P.email); a.href = "mailto:" + P.email; var pp = el("p"); pp.style.marginTop = "5vh"; pp.appendChild(a); c.appendChild(pp); }
+    if (P.instagram) { var ig = el("a", "", "Instagram"); ig.href = P.instagram; ig.target = "_blank"; ig.rel = "noopener"; c.appendChild(ig); }
+    main.appendChild(c);
+  });
+  var rw = 0, tm = 0; addEventListener("resize", function () { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(tm); tm = setTimeout(function () { posters.forEach(render); }, 200); });
+
+  /* 拡大 */
+  var lb = $("lb"), li = $("lb-img"), cur = { list: [], k: 0, t: "" }, last = null;
+  function show() { li.src = cur.list[cur.k]; li.alt = cur.t + " " + (cur.k + 1); $("lb-n").textContent = pad(cur.k + 1) + " / " + pad(cur.list.length); $("lb-t").textContent = cur.t; }
+  function openLB(list, k, t) { last = document.activeElement; cur = { list: list, k: k, t: t }; show(); lb.classList.add("open"); document.documentElement.style.overflow = "hidden"; $("lb-x").focus(); }
+  function close() { lb.classList.remove("open"); document.documentElement.style.overflow = ""; if (last) last.focus(); }
+  function step(d) { cur.k = (cur.k + d + cur.list.length) % cur.list.length; show(); }
+  $("lb-x").addEventListener("click", close); $("lb-p").addEventListener("click", function () { step(-1); }); $("lb-q").addEventListener("click", function () { step(1); });
+  addEventListener("keydown", function (e) { if (!lb.classList.contains("open")) return; if (e.key === "Escape") close(); if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+  var sx = null; lb.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", function (e) { if (sx == null) return; var d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) step(d < 0 ? 1 : -1); sx = null; });
+  window.__ready = function () { return posters.length >= 7; };
+})();
+</script>
+</body>
+</html>
