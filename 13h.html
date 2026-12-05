@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Akari Ito — Stylist</title><!--v13h-1-->
+<meta name="description" content="">
+<link rel="preload" href="assets/fonts/bodoni-moda-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 13H：ポスターを並べるのではなく、仕事を頼む人のためのサイトとして作り直した版。
+   来る人：雑誌の編集者・広告やカタログの制作・ブランドの PR。携帯で、メールやインスタのリンクから、仕事の合間に開く。
+   その人がしたいこと（この順）：
+     1. 数秒で「何が得意で、腕はどうか」を知る → 最初の画面から作品が見える。飾りを先に置かない
+     2. 自分の案件に近い作品だけを見る → ジャンルで絞る。写真は切らない。押すと大きく、横に送れる
+     3. 合いそうならすぐ連絡 → 連絡先はどこからでも 1 回で。メールが開かない携帯のためにアドレスのコピーも
+     4. 名前・何をする人か・簡単な経歴
+   見た目は 13G までの調子を引きつぐ：ロゴ N1、暖かい紙の色、Bodoni の見出し、タイプライター体の小さな文字。写真の色はいじらない（仕事の色を正しく見せる） */
+@font-face { font-family: "Bodoni Moda"; src: url(assets/fonts/bodoni-moda-700-latin.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  --paper: #f2ece1; --paper2: #e9e1d2; --ink: #22211f; --mute: #6e675c; --line: rgba(34,33,31,.14); --accent: #49586a;
+  --type: "Courier New", Courier, ui-monospace, monospace;
+  --serif: "Bodoni Moda", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --sans: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+  --pad: 20px; --max: 1120px;
+}
+@media (min-width: 900px) { :root { --pad: 40px; } }
+* { box-sizing: border-box; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 112px; }
+body { margin: 0; color: var(--ink); font: 400 16px/1.8 var(--sans); }
+a { color: inherit; }
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.wrap { width: min(100%, var(--max)); margin: 0 auto; padding: 0 var(--pad); }
+.label { font: 400 13px/1.4 var(--type); letter-spacing: .08em; color: var(--mute); text-transform: uppercase; margin: 0; }
+h2 { font: 700 clamp(36px, 10vw, 64px)/1 var(--serif); letter-spacing: -.005em; margin: 0; }
+
+/* ---------- 上の帯：ロゴと「連絡する」はいつも見える ---------- */
+.top { position: sticky; top: 0; z-index: 30; background: rgba(242,236,225,.95); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.top .home { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.top .n1 { height: 30px; width: auto; }
+.top .n1 .lg, .hero .n1 .lg, .foot .n1 .lg { fill: var(--ink); }
+.top nav { display: flex; align-items: center; gap: 18px; font: 400 14px/1 var(--type); }
+.top nav a { text-decoration: none; padding: 10px 0; }
+.top nav .go { padding: 10px 16px; background: var(--ink); color: var(--paper); border-radius: 999px; }
+@media (max-width: 520px) { .top nav .opt { display: none; } }
+
+/* ---------- 最初の画面：何をする人か＋代表作 ---------- */
+.hero { padding-top: 28px; padding-bottom: 8px; }
+.hero .intro { display: grid; gap: 14px; }
+.hero .who { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.hero .who .ja { font-size: 15px; }
+.hero .lead { font-size: clamp(17px, 4.6vw, 22px); line-height: 1.75; margin: 0; max-width: 32em; }
+.hero .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid var(--ink); border-radius: 999px; font: 400 15px/1 var(--type); text-decoration: none; letter-spacing: .02em; }
+.btn.dark { background: var(--ink); color: var(--paper); }
+.picks { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); padding: 22px var(--pad) 6px; margin: 0 calc(var(--pad) * -1); scrollbar-width: none; }
+.picks::-webkit-scrollbar { display: none; }
+.picks button { flex: 0 0 auto; scroll-snap-align: start; }
+.picks img { height: min(58svh, 520px); width: auto; }
+.picks .cap { display: block; text-align: left; margin-top: 8px; font: 400 13px/1 var(--type); color: var(--mute); }
+@media (min-width: 900px) { .hero .intro { grid-template-columns: 1.1fr 1fr; align-items: end; gap: 40px; } .picks img { height: min(62svh, 600px); } }
+
+/* ---------- 作品：ジャンルで絞る ---------- */
+.works { padding: 9vh 0 4vh; }
+.works .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.chips { position: sticky; top: 56px; z-index: 20; background: var(--paper); margin: 18px 0 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.chips .row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 0 var(--pad); margin: 0 calc(var(--pad) * -1); }
+.chips .row::-webkit-scrollbar { display: none; }
+.chip { flex: 0 0 auto; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; font: 400 14px/1 var(--type); white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; }
+.chip small { color: var(--mute); font-size: 12px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.chip[aria-pressed="true"] small { color: rgba(242,236,225,.7); }
+.gnote { margin: 18px 0 0; font-size: 15px; color: var(--mute); }
+.gnote b { font: 700 22px/1 var(--serif); color: var(--ink); margin-right: 10px; }
+.grid { columns: 2; column-gap: 10px; margin-top: 16px; }
+@media (min-width: 700px) { .grid { columns: 3; column-gap: 14px; } }
+@media (min-width: 1100px) { .grid { columns: 4; } }
+.grid .it { break-inside: avoid; margin: 0 0 14px; display: block; width: 100%; text-align: left; }
+.grid .it img { width: 100%; background: var(--paper2); }
+.grid .it span { display: block; margin-top: 6px; font: 400 12px/1.2 var(--type); color: var(--mute); letter-spacing: .04em; }
+
+/* ---------- 紹介 ---------- */
+.about { padding: 9vh 0; border-top: 1px solid var(--line); }
+.about .cols { display: grid; gap: 22px; margin-top: 22px; }
+@media (min-width: 900px) { .about .cols { grid-template-columns: 1fr 1.4fr; gap: 48px; } }
+.about dl { margin: 0; display: grid; gap: 14px; }
+.about dt { font: 400 13px/1.4 var(--type); color: var(--mute); letter-spacing: .06em; }
+.about dd { margin: 2px 0 0; font-size: 16px; }
+.about .bio p { margin: 0 0 .8em; }
+.about .gl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.about .gl a { font: 400 14px/1 var(--type); padding: 9px 14px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; }
+
+/* ---------- 連絡先 ---------- */
+.contact { padding: 10vh 0 12vh; background: var(--ink); color: var(--paper); }
+.contact .label { color: rgba(242,236,225,.65); }
+.contact h2 { margin: 8px 0 22px; }
+.contact .mail { font: 400 clamp(20px, 6vw, 34px)/1.3 var(--serif); font-weight: 700; word-break: break-all; text-decoration: none; border-bottom: 1px solid rgba(242,236,225,.5); }
+.contact .acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 26px; }
+.contact .btn { border-color: var(--paper); }
+.contact .btn.light { background: var(--paper); color: var(--ink); }
+.contact .copied { font: 400 13px/1 var(--type); margin-left: 4px; opacity: 0; transition: opacity .3s; align-self: center; }
+.contact .copied.on { opacity: 1; }
+.foot { padding: 28px 0 calc(28px + env(safe-area-inset-bottom)); background: var(--ink); color: rgba(242,236,225,.7); border-top: 1px solid rgba(242,236,225,.15); font: 400 13px/1 var(--type); }
+.foot .wrap { display: flex; justify-content: space-between; align-items: center; }
+.foot .n1 { height: 26px; width: auto; }
+.foot .n1 .lg { fill: rgba(242,236,225,.85); }
+
+/* ---------- 拡大：写真 1 枚。横に送れる。そのまま連絡へ ---------- */
+.lb { position: fixed; inset: 0; z-index: 60; background: var(--paper); display: none; }
+.lb.open { display: block; }
+.lb figure { position: absolute; inset: 64px 12px 92px; margin: 0; display: flex; align-items: center; justify-content: center; }
+.lb img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.lb .bar { position: absolute; left: 0; right: 0; top: 0; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 var(--pad); font: 400 14px/1 var(--type); }
+.lb .bar b { font: 700 18px/1 var(--serif); }
+.lb .low { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px var(--pad) calc(14px + env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 400 14px/1 var(--type); }
+.lb .low .btn { min-height: 44px; }
+.lb .nav { position: absolute; top: 64px; bottom: 92px; width: 28%; }
+.lb .nav.p { left: 0; } .lb .nav.q { right: 0; }
+.lb .x { padding: 12px; margin: -12px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="home" href="#top" aria-label="トップへ"><svg class="n1" xmlns="http://www.w3.org/2000/svg" viewBox="-11 -1569 7413 5003" role="img" aria-label="AKARI ITO"><g class="lg"><path transform="translate(0.0,0.0) scale(1.0000,-1.0000)" d="M384 462V501H966V462ZM960 1529 1477 39H1630V0H833V39H978L633 1100L259 39H471V0H29V39H213L741 1529Z"/><path transform="translate(1618.0,0.0) scale(1.0000,-1.0000)" d="M344 434 1338 1461H1130V1500H1609V1461H1392L398 434ZM29 0V39H210V1461H29V1500H840V1461H640V39H800V0ZM880 0V39H1042L646 729L935 1033L1521 39H1700V0Z"/><path transform="translate(3286.0,0.0) scale(1.0000,-1.0000)" d="M384 462V501H966V462ZM960 1529 1477 39H1630V0H833V39H978L633 1100L259 39H471V0H29V39H213L741 1529Z"/><path transform="translate(4904.0,0.0) scale(1.0000,-1.0000)" d="M391 766V790H670Q766 790 828.0 821.5Q890 853 920.0 927.0Q950 1001 950 1130Q950 1259 920.0 1331.0Q890 1403 828.0 1432.0Q766 1461 670 1461H29V1500H770Q951 1500 1091.0 1461.5Q1231 1423 1311.0 1341.5Q1391 1260 1391 1130Q1391 1000 1315.5 920.0Q1240 840 1100.5 803.0Q961 766 770 766ZM29 0V39H820V0ZM210 21V1484H640V21ZM1260 -20Q1143 -20 1075.0 12.5Q1007 45 974.0 100.0Q941 155 930.5 223.5Q920 292 919.5 365.0Q919 438 915.0 506.5Q911 575 891.0 630.0Q871 685 821.5 717.5Q772 750 680 750H391V771H960Q1094 771 1171.5 731.5Q1249 692 1286.0 627.0Q1323 562 1334.0 484.5Q1345 407 1344.0 329.5Q1343 252 1345.0 187.0Q1347 122 1366.5 82.5Q1386 43 1439 43Q1471 43 1498.5 50.0Q1526 57 1547 67L1560 29Q1536 16 1455.0 -2.0Q1374 -20 1260 -20Z"/><path transform="translate(6442.0,0.0) scale(1.0000,-1.0000)" d="M29 0V39H250V1461H29V1500H920V1461H680V39H920V0Z"/><path transform="translate(-105.2,3350.6) scale(2.1638,-2.1638)" d="M62 0V39H282V1461H62V1500H712V1461H472V39H712V0Z"/><path transform="translate(1504.7,3350.6) scale(2.1638,-2.1638)" d="M359 0V39H579V1461H379Q291 1461 236.5 1432.5Q182 1404 153.0 1350.5Q124 1297 113.0 1221.0Q102 1145 102 1050H62V1500H1286V1050H1247Q1247 1145 1236.0 1221.0Q1225 1297 1195.5 1350.5Q1166 1404 1111.5 1432.5Q1057 1461 969 1461H769V39H989V0Z"/><path transform="translate(4354.4,3350.6) scale(2.1638,-2.1638)" d="M751 -20Q599 -20 480.0 39.5Q361 99 278.5 205.0Q196 311 153.5 450.5Q111 590 111 750Q111 910 156.5 1049.5Q202 1189 286.0 1295.0Q370 1401 488.0 1460.5Q606 1520 751 1520Q896 1520 1013.5 1460.5Q1131 1401 1215.5 1295.0Q1300 1189 1345.0 1049.5Q1390 910 1390 750Q1390 590 1347.5 450.5Q1305 311 1223.0 205.0Q1141 99 1022.0 39.5Q903 -20 751 -20ZM751 16Q882 16 962.5 78.5Q1043 141 1086.5 246.5Q1130 352 1145.5 483.0Q1161 614 1161 750Q1161 886 1142.5 1017.0Q1124 1148 1079.0 1253.5Q1034 1359 954.0 1421.5Q874 1484 751 1484Q628 1484 548.0 1421.5Q468 1359 422.5 1253.5Q377 1148 358.5 1017.0Q340 886 340 750Q340 614 356.0 483.0Q372 352 415.0 246.5Q458 141 539.5 78.5Q621 16 751 16Z"/></g></svg></a>
+  <nav aria-label="メニュー"><a class="opt" href="#works">Works</a><a class="opt" href="#about">About</a><a class="go" href="#contact">Contact</a></nav>
+</div></header>
+
+<main id="top">
+  <section class="hero wrap" aria-label="はじめに">
+    <div class="intro">
+      <div>
+        <div class="who"><p class="label" id="role"></p><span class="ja" id="nameJa"></span></div>
+        <p class="lead" id="lead"></p>
+      </div>
+      <div class="cta"><a class="btn dark" href="#works">作品を見る</a><a class="btn" href="#contact">お仕事の相談</a></div>
+    </div>
+    <div class="picks" id="picks" aria-label="代表作"></div>
+  </section>
+
+  <section class="works" id="works" aria-labelledby="h-works"><div class="wrap">
+    <div class="head"><h2 id="h-works">Works</h2><p class="label" id="wcount"></p></div>
+    <div class="chips" role="group" aria-label="ジャンルで絞る"><div class="row" id="chips"></div></div>
+    <p class="gnote" id="gnote"></p>
+    <div class="grid" id="grid"></div>
+  </div></section>
+
+  <section class="about" id="about" aria-labelledby="h-about"><div class="wrap">
+    <h2 id="h-about">About</h2>
+    <div class="cols">
+      <dl>
+        <div><dt>NAME</dt><dd id="a-name"></dd></div>
+        <div><dt>ROLE</dt><dd id="a-role"></dd></div>
+        <div><dt>SPECIALTY</dt><dd id="a-spec"></dd></div>
+      </dl>
+      <div>
+        <div class="bio" id="a-bio"></div>
+        <p class="label" style="margin-top:18px">Genres</p>
+        <div class="gl" id="a-genres"></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="contact" id="contact" aria-labelledby="h-contact"><div class="wrap">
+    <p class="label">Contact</p>
+    <h2 id="h-contact">お仕事の相談</h2>
+    <a class="mail" id="c-mail" href="#"></a>
+    <div class="acts" id="c-acts"></div>
+  </div></section>
+</main>
+<footer class="foot"><div class="wrap"><svg class="n1" xmlns="http://www.w3.org/2000/svg" viewBox="-11 -1569 7413 5003" role="img" aria-label="AKARI ITO"><g class="lg"><path transform="translate(0.0,0.0) scale(1.0000,-1.0000)" d="M384 462V501H966V462ZM960 1529 1477 39H1630V0H833V39H978L633 1100L259 39H471V0H29V39H213L741 1529Z"/><path transform="translate(1618.0,0.0) scale(1.0000,-1.0000)" d="M344 434 1338 1461H1130V1500H1609V1461H1392L398 434ZM29 0V39H210V1461H29V1500H840V1461H640V39H800V0ZM880 0V39H1042L646 729L935 1033L1521 39H1700V0Z"/><path transform="translate(3286.0,0.0) scale(1.0000,-1.0000)" d="M384 462V501H966V462ZM960 1529 1477 39H1630V0H833V39H978L633 1100L259 39H471V0H29V39H213L741 1529Z"/><path transform="translate(4904.0,0.0) scale(1.0000,-1.0000)" d="M391 766V790H670Q766 790 828.0 821.5Q890 853 920.0 927.0Q950 1001 950 1130Q950 1259 920.0 1331.0Q890 1403 828.0 1432.0Q766 1461 670 1461H29V1500H770Q951 1500 1091.0 1461.5Q1231 1423 1311.0 1341.5Q1391 1260 1391 1130Q1391 1000 1315.5 920.0Q1240 840 1100.5 803.0Q961 766 770 766ZM29 0V39H820V0ZM210 21V1484H640V21ZM1260 -20Q1143 -20 1075.0 12.5Q1007 45 974.0 100.0Q941 155 930.5 223.5Q920 292 919.5 365.0Q919 438 915.0 506.5Q911 575 891.0 630.0Q871 685 821.5 717.5Q772 750 680 750H391V771H960Q1094 771 1171.5 731.5Q1249 692 1286.0 627.0Q1323 562 1334.0 484.5Q1345 407 1344.0 329.5Q1343 252 1345.0 187.0Q1347 122 1366.5 82.5Q1386 43 1439 43Q1471 43 1498.5 50.0Q1526 57 1547 67L1560 29Q1536 16 1455.0 -2.0Q1374 -20 1260 -20Z"/><path transform="translate(6442.0,0.0) scale(1.0000,-1.0000)" d="M29 0V39H250V1461H29V1500H920V1461H680V39H920V0Z"/><path transform="translate(-105.2,3350.6) scale(2.1638,-2.1638)" d="M62 0V39H282V1461H62V1500H712V1461H472V39H712V0Z"/><path transform="translate(1504.7,3350.6) scale(2.1638,-2.1638)" d="M359 0V39H579V1461H379Q291 1461 236.5 1432.5Q182 1404 153.0 1350.5Q124 1297 113.0 1221.0Q102 1145 102 1050H62V1500H1286V1050H1247Q1247 1145 1236.0 1221.0Q1225 1297 1195.5 1350.5Q1166 1404 1111.5 1432.5Q1057 1461 969 1461H769V39H989V0Z"/><path transform="translate(4354.4,3350.6) scale(2.1638,-2.1638)" d="M751 -20Q599 -20 480.0 39.5Q361 99 278.5 205.0Q196 311 153.5 450.5Q111 590 111 750Q111 910 156.5 1049.5Q202 1189 286.0 1295.0Q370 1401 488.0 1460.5Q606 1520 751 1520Q896 1520 1013.5 1460.5Q1131 1401 1215.5 1295.0Q1300 1189 1345.0 1049.5Q1390 910 1390 750Q1390 590 1347.5 450.5Q1305 311 1223.0 205.0Q1141 99 1022.0 39.5Q903 -20 751 -20ZM751 16Q882 16 962.5 78.5Q1043 141 1086.5 246.5Q1130 352 1145.5 483.0Q1161 614 1161 750Q1161 886 1142.5 1017.0Q1124 1148 1079.0 1253.5Q1034 1359 954.0 1421.5Q874 1484 751 1484Q628 1484 548.0 1421.5Q468 1359 422.5 1253.5Q377 1148 358.5 1017.0Q340 886 340 750Q340 614 356.0 483.0Q372 352 415.0 246.5Q458 141 539.5 78.5Q621 16 751 16Z"/></g></svg><a href="#top">Top ↑</a></div></footer>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="作品を拡大">
+  <div class="bar"><b id="lb-g"></b><button class="x" id="lb-x" type="button">Close ✕</button></div>
+  <figure><img id="lb-img" alt=""></figure>
+  <button class="nav p" id="lb-p" type="button"><span class="vh">前の作品</span></button>
+  <button class="nav q" id="lb-q" type="button"><span class="vh">次の作品</span></button>
+  <div class="low"><span id="lb-n"></span><a class="btn dark" id="lb-c" href="#contact">この作品について相談</a></div>
+</div>
+
+<script src="data/sizes.js"></script>
+<script src="data/thumbs.js"></script>
+<script src="data/selection.js"></script>
+<script src="data/profile.js"></script>
+<script>
+(function () {
+  "use strict";
+  var P = window.PROFILE || {}, SEL = window.SELECTION || {}, SZ = window.SIZES || {}, TH = window.THUMBS || {};
+  var G = (SEL.groups || []).filter(function (g) { return g.items && g.items.length; });
+  function $(id) { return document.getElementById(id); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function img(src, thumb, alt, eager) { var i = el("img"); i.src = thumb ? (TH[src] || src) : src; i.alt = alt || ""; i.decoding = "async"; if (!eager) i.loading = "lazy"; var s = SZ[src]; if (s) { i.width = s[0]; i.height = s[1]; } return i; }
+
+  /* 全作品（ジャンルの印つき、重なりは除く） */
+  var ALL = [], seen = {};
+  G.forEach(function (g) { g.items.forEach(function (p) { if (seen[p]) return; seen[p] = 1; ALL.push({ src: p, g: g }); }); });
+
+  /* はじめ */
+  $("role").textContent = P.role || ""; $("nameJa").textContent = P.nameJa || ""; $("lead").textContent = P.lead || "";
+  var gOf = function (p) { for (var i = 0; i < ALL.length; i++) if (ALL[i].src === p) return ALL[i].g; return null; };
+  var picks = (SEL.lead || []).map(function (p) { return { src: p, g: gOf(p) }; });
+  picks.forEach(function (w, k) { var b = el("button"); b.type = "button"; b.setAttribute("aria-label", "代表作 " + (k + 1) + " を拡大"); b.appendChild(img(w.src, false, "", k < 2)); b.appendChild(el("span", "cap", pad(k + 1) + (w.g ? "  " + w.g.en : ""))); b.addEventListener("click", function () { openLB(picks, k); }); $("picks").appendChild(b); });
+
+  /* 作品：ジャンルで絞る */
+  var cur = "all", list = ALL;
+  function chip(id, name, n) { var b = el("button", "chip"); b.type = "button"; b.setAttribute("data-g", id); b.appendChild(document.createTextNode(name)); b.appendChild(el("small", "", pad(n))); b.addEventListener("click", function () { setG(id, true); }); $("chips").appendChild(b); }
+  chip("all", "All", ALL.length); G.forEach(function (g) { chip(g.id, g.en, g.items.length); });
+  function setG(id, scroll) {
+    cur = id; list = id === "all" ? ALL : ALL.filter(function (w) { return w.g.id === id; });
+    Array.prototype.forEach.call($("chips").children, function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-g") === id)); });
+    var g = G.filter(function (x) { return x.id === id; })[0], note = $("gnote"); note.textContent = "";
+    if (g) { note.appendChild(el("b", "", g.en)); note.appendChild(document.createTextNode(g.title + "　" + pad(g.items.length) + " works")); }
+    var grid = $("grid"); grid.innerHTML = "";
+    list.forEach(function (w, k) { var b = el("button", "it"); b.type = "button"; b.setAttribute("aria-label", w.g.title + " の作品を拡大"); b.appendChild(img(w.src, true, "")); if (id === "all") b.appendChild(el("span", "", w.g.en)); b.addEventListener("click", function () { openLB(list, k); }); grid.appendChild(b); });
+    $("wcount").textContent = pad(list.length) + " works";
+    if (scroll) { var y = $("works").getBoundingClientRect().top + scrollY - 56; scrollTo({ top: y, behavior: "smooth" }); }   /* 絞ったら、いつも作品の頭へ（短くなってページが跳ねても迷わない） */
+    if (history.replaceState) history.replaceState(null, "", id === "all" ? location.pathname : "#works/" + id);
+  }
+  var hm = location.hash.match(/^#works\/(\w+)/); setG(hm && G.some(function (g) { return g.id === hm[1]; }) ? hm[1] : "all", false);
+
+  /* 紹介：経歴はダミー（〇〇・ダミー）の行は出さない。本文が入れば自動で出る */
+  $("a-name").textContent = [P.nameJa, P.nameEn].filter(Boolean).join(" / "); $("a-role").textContent = P.role || ""; $("a-spec").textContent = P.specialty || "";
+  (P.bio || []).filter(function (l) { return !/ダミー|〇〇|XX/.test(l); }).forEach(function (l) { $("a-bio").appendChild(el("p", "", l)); });
+  if (!$("a-bio").children.length && P.lead) $("a-bio").appendChild(el("p", "", P.lead));
+  G.forEach(function (g) { var a = el("a", "", g.en + " " + g.title); a.href = "#works/" + g.id; a.addEventListener("click", function (e) { e.preventDefault(); setG(g.id, false); $("works").scrollIntoView({ behavior: "smooth" }); }); $("a-genres").appendChild(a); });
+
+  /* 連絡先：メールを開く／アドレスをコピー（携帯でメールが開かないとき）／インスタ */
+  var subj = "お仕事のご相談（" + (P.nameJa || P.nameEn || "") + " 様）";
+  function mailto(extra) { return "mailto:" + P.email + "?subject=" + encodeURIComponent(subj) + (extra ? "&body=" + encodeURIComponent(extra) : ""); }
+  if (P.email) {
+    var m = $("c-mail"); m.textContent = P.email; m.href = mailto();
+    var acts = $("c-acts"), o = el("a", "btn light", "メールを書く"); o.href = mailto(); acts.appendChild(o);
+    var cp = el("button", "btn", "アドレスをコピー"); cp.type = "button"; var ok = el("span", "copied", "コピーしました");
+    cp.addEventListener("click", function () { var done = function () { ok.classList.add("on"); setTimeout(function () { ok.classList.remove("on"); }, 1800); };
+      if (navigator.clipboard) navigator.clipboard.writeText(P.email).then(done, function () {}); else { var t = el("textarea"); t.value = P.email; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) {} t.remove(); } });
+    acts.appendChild(cp);
+    if (P.instagram) { var ig = el("a", "btn", "Instagram"); ig.href = P.instagram; ig.target = "_blank"; ig.rel = "noopener"; acts.appendChild(ig); }
+    acts.appendChild(ok);
+  }
+  document.querySelector('meta[name="description"]').setAttribute("content", [P.nameJa, P.role, P.lead].filter(Boolean).join(" ｜ "));
+
+  /* 拡大 */
+  var lb = $("lb"), li = $("lb-img"), L = [], k = 0, last = null;
+  function show() { var w = L[k]; li.src = w.src; li.alt = (w.g ? w.g.title : "") + " の作品"; $("lb-g").textContent = w.g ? w.g.en : ""; $("lb-n").textContent = pad(k + 1) + " / " + pad(L.length);
+    $("lb-c").href = P.email ? mailto("作品：" + (w.g ? w.g.en : "") + " " + pad(k + 1) + "\n" + location.href.split("#")[0] + "#works/" + (w.g ? w.g.id : "")) : "#contact"; }
+  function openLB(list2, i) { last = document.activeElement; L = list2; k = i; show(); lb.classList.add("open"); document.documentElement.style.overflow = "hidden"; $("lb-x").focus(); }
+  function close() { lb.classList.remove("open"); document.documentElement.style.overflow = ""; if (last) last.focus(); }
+  function step(d) { k = (k + d + L.length) % L.length; show(); }
+  $("lb-x").addEventListener("click", close); $("lb-p").addEventListener("click", function () { step(-1); }); $("lb-q").addEventListener("click", function () { step(1); });
+  $("lb-c").addEventListener("click", function () { if (!P.email) close(); });
+  addEventListener("keydown", function (e) { if (!lb.classList.contains("open")) return; if (e.key === "Escape") close(); if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+  var sx = null; lb.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener("touchend", function (e) { if (sx == null) return; var d = e.changedTouches[0].clientX - sx; if (Math.abs(d) > 40) step(d < 0 ? 1 : -1); sx = null; });
+})();
+</script>
+</body>
+</html>
