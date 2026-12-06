@@ -238,7 +238,6 @@ h2{font-size:16px;margin:32px 0 2px;padding-top:12px;border-top:2px solid var(--
 <p class="rub"><b>新：</b><a href="logo-frost.html">N1 をすりガラスに（作り直し。後ろがその場でぼける）を開く →</a></p>
 <p class="rub"><b>新：</b><a href="logo-breakout.html">写真を字の中に入れて、人が字の外へはみ出すロゴ（手本と並べて）を開く →</a></p>
 <p class="rub"><b>新：</b><a href="logo-glass.html">N1 に手本の A の透明ガラス（正面から・手本と並べて見比べ）を開く →</a></p>
-<p class="rub"><b>新：</b><a href="logo-3d.html">three.js で本当に立体にしたガラスのロゴ（動く・透ける）を開く →</a></p>
 <div id="tabs" role="tablist"><button type="button" role="tab" id="tab-n" aria-selected="true">ロゴ案</button><button type="button" role="tab" id="tab-g" aria-selected="false">質感7種類（太い字）</button></div>
 <div id="glasswrap">
 <p class="rub">手本の7種類の質感を、太い字のロゴ4つ（N1・I1・H3・G7）につけました。各質感のいちばん上が手本（参考）、その下が、その質感を再現したロゴです。「手本とのちがい」に、並べて見比べて足りない所を書いています。</p>

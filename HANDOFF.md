@@ -52,7 +52,7 @@
 | | `logo-materials.html` | 質感を細部まで再現した第2周（透明・アクリル・プリズム・樹脂。手本／再現／点検表／自己評価。`tools/glass2d.py`） |
 | | `logo-studio.html` | **透明ガラスのいまの本線**：three.js で厚みと面取りのある形を置き、白い板の照明と暗い板の環境で光を計算して正面から1枚撮る方式（`?l=A|N1B|N1&b=ref|photo|pattern`）。`logo-glass.html`（SVG で描く方式）は依頼主 4〜5 点で行きづまり |
 | | `logo-frost.html` | N1 のすりガラス（backdrop-filter を字の形で切り抜く。F1＝字がすりガラス、F2＝すりガラスの板＋白い字） |
-| | `logo-3d.html` | three.js の質感 7 種類（立体で回る版） |
+| | `logo-3d.html` | **取り下げ**（2026-12-06 依頼主「这个不行」。立体で回る three.js の質感 7 種類＋太い小文字 I1）。いまは `logo-studio.html` へ転送。一覧からのリンクも外した |
 | | `logo-breakout.html` | 写真を太い字の中に入れ、切り抜いた人物が字の外へはみ出す版（`tools/logo_breakout.py`、位置の表 `data/cutbox.json`。手前の部分だけの切り抜きは `tools/depth_front.py` が奥行きを推定して作る → `images/breakout/`） |
 | | `logo-7.html`〜`logo-22.html` | 前の案 |
 古い URL（`14a.html` など）は新しい名前へ自動で移る。
