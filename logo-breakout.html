@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-<title>AKARI ITO ロゴ：字から人がはみ出す</title><!--vbk-2-2-->
+<title>AKARI ITO ロゴ：字から人がはみ出す</title><!--vbk-2-3-->
 <style>
 @font-face { font-family: "Anton"; src: url(assets/fonts/anton-latin.woff2) format("woff2"); font-display: block; }
 @font-face { font-family: "Instrument Serif"; src: url(assets/fonts/instrument-serif-italic-latin.woff2) format("woff2"); font-style: italic; font-display: block; }
@@ -20,7 +20,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{b
 <h2>前の版が散らかっていた理由（手本と部品ごとに比べて）</h2>
 <ol>
 <li><b>字を 2 行（AKARI／ITO）に積んだ。</b>字が画面の高さの 85% を埋め、上下に何もない帯が無くなった。人物がどこでも字と重なる。手本は 1 語・1 行で、字の上と下に色だけの帯がある。</li>
-<li><b>人物をばらばらにした。</b>「前のものは字の外、後ろのものは字の中」を、体の部分の前後と読みちがえ、奥行きで切り分けたので、頭だけ・腕だけが浮いた。手本は<b>人物まるごと</b>が字の前にいて、字の中にあるのは<b>後ろの景色だけ</b>。</li>
+<li><b>人物をばらばらにした。</b>（第2版では逆に、人物をまるごと字の前に置いてしまい、依頼主「要和字体有融合效果」。手本を拡大し直すと、字の帯の中の体は字の形の中だけに見え、すき間と O の穴が体を横切っていた。頭と足だけが前に出る）「前のものは字の外、後ろのものは字の中」を、体の部分の前後と読みちがえ、奥行きで切り分けたので、頭だけ・腕だけが浮いた。手本は<b>人物まるごと</b>が字の前にいて、字の中にあるのは<b>後ろの景色だけ</b>。</li>
 <li><b>同じ人が 2 回見えた。</b>背景のにぎやかな写真を字の中に入れたうえ、字の中にも人物の体が残っていた。</li>
 <li><b>輪と下の文字が手本の割合とちがった。</b></li>
 <li><b>ほとんど同じ案を 9 つ以上、小さく並べた。</b>ページそのものが散らかって見えた。</li>
@@ -47,7 +47,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{b
 <table><tr><th>部品</th><th>作り直し</th><th>点検</th></tr>
 <tr><td>1 語・1 行、上下に色だけの帯</td><td>「AKARI」1 行（名字は右下の一言「Akari Ito」に。2 行に積むと前の版のように散らかるため）</td><td>○</td></tr>
 <tr><td>字の形・大きさ</td><td>Anton を横 0.68 倍にちぢめて、手本と同じ「高さが幅の約 2.9 倍」の細長さに。幅の 88%</td><td>△（縦長の画面なので、字の高さは画面の約 4 割。手本は横長で約 67%）</td></tr>
-<tr><td>人物はまるごと前、切れない</td><td>全身が写った写真だけを使い、切り抜きを元の位置にそのまま重ねる</td><td>○</td></tr>
+<tr><td>字との融合：字の帯の中の体は字の形の中だけに見え、字のすき間と O の穴が体を横切る。頭は字の上へ、足は字の下へ、まるごと前に出る</td><td>同じ。首の高さは切り抜きの形から探し、首より上と字の下だけを前に重ねる。全身が写った写真だけを使う</td><td>○</td></tr>
 <tr><td>字の中は後ろの景色だけ</td><td>同じ写真を同じ位置・同じ大きさで字の中に。人物の部分は切り抜きが上に重なるので 2 回は見えない。B1・B3 はクリーム色 1 色</td><td>○</td></tr>
 <tr><td>地の色は写真から</td><td>写真の中の彩りのある色を取り、暗く沈める</td><td>○</td></tr>
 <tr><td>輪：上は後ろ、下は前</td><td>同じ</td><td>○</td></tr>
@@ -83,6 +83,14 @@ table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{b
     var col = best ? [best.r / best.w, best.g / best.w, best.b / best.w] : [.3, .33, .38], L = .299 * col[0] + .587 * col[1] + .114 * col[2], f = .24 / Math.max(L, .01);
     return "rgb(" + col.map(function (v) { return Math.round(255 * Math.min(1, v * f)); }).join(",") + ")";
   }
+  /* 切り抜きの形から首の高さ（主体の高さに対する割合）：頭のいちばん広い行より下で、いちばん細い行 */
+  function neckOf(cut) {
+    var w = 80, h = Math.round(80 * cut.height / cut.width), c = document.createElement("canvas"); c.width = w; c.height = h;
+    var g = c.getContext("2d"); g.drawImage(cut, 0, 0, w, h); var d = g.getImageData(0, 0, w, h).data, rw = [];
+    for (var y = 0; y < h; y++) { var a = -1, b = -1; for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 128) { if (a < 0) a = x; b = x; } rw.push(a < 0 ? 0 : b - a + 1); }
+    var top = 0; while (top < h && rw[top] === 0) top++; var hm = top; for (var y2 = top; y2 < h * .16; y2++) if (rw[y2] > rw[hm]) hm = y2;
+    var nk = hm; for (var y3 = hm; y3 < h * .3; y3++) if (rw[y3] < rw[nk]) nk = y3; return Math.max(.125, nk / h) + .02;   /* 顔に字のすき間がかからないよう、あごの下まで少し余裕 */
+  }
   function draw(pl, img, cut, box, n1) {
     var W = 1080, H = 1440, cv = document.createElement("canvas"); cv.width = W; cv.height = H; var g = cv.getContext("2d");
     g.fillStyle = bgColor(img); g.fillRect(0, 0, W, H);
@@ -93,17 +101,23 @@ table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{b
     var wmax = Math.min(W * .88, pl.fill === "photo" ? pw * .97 : W * .88);
     /* 手本の字は高さが幅の約 2.9 倍（Anton は約 2 倍）→ 横を 0.68 倍にちぢめて、そのぶん大きく */
     var SX = .68; g.font = "400 100px Anton"; var m = g.measureText(pl.word), fs = 100 * wmax / (m.width * SX); g.font = "400 " + fs + "px Anton";
-    var mh = g.measureText("H"), cap = mh.actualBoundingBoxAscent, top = sy + box[1] * ph + subjH * .12, base = top + cap;   /* 字の上端は肩のあたり（頭が字の上へ出る） */
+    var neck = neckOf(cut), headTop = sy + box[1] * ph, neckY = headTop + neck * subjH;
+    var mh = g.measureText("H"), cap = mh.actualBoundingBoxAscent, top = headTop + neck * subjH * .45, base = top + cap;   /* 字の上端は頭の途中：頭は字の上へ出る（手本 HOOPS と同じ） */
     var wd = document.createElement("canvas"); wd.width = W; wd.height = H; var wg = wd.getContext("2d"); wg.font = g.font; wg.textAlign = "center"; wg.textBaseline = "alphabetic";
     wg.save(); wg.translate(W / 2, 0); wg.scale(SX, 1); wg.fillStyle = CREAM; wg.fillText(pl.word, 0, base); wg.restore();
-    if (pl.fill === "photo") { wg.globalCompositeOperation = "source-atop"; wg.drawImage(img, sx, sy, pw, ph); wg.globalCompositeOperation = "source-over"; }
+    wg.globalCompositeOperation = "source-atop";
+    if (pl.fill === "photo") wg.drawImage(img, sx, sy, pw, ph);                                   /* 字の中は写真そのまま（人物も景色も） */
+    else wg.drawImage(cut, sx + box[0] * pw, sy + box[1] * ph, (box[2] - box[0]) * pw, (box[3] - box[1]) * ph);   /* クリーム色の字の中に人物 */
+    wg.globalCompositeOperation = "source-over";
     g.drawImage(wd, 0, 0);
     /* 輪：クリーム色の細い楕円。上半分は人物の後ろ */
     var cx = W * .51, cy = top + cap * .78, rx = W * .5, ry = H * .055, rot = -.16;
     function ring(a0, a1) { g.save(); g.strokeStyle = CREAM; g.lineWidth = 3.2; g.beginPath(); g.ellipse(cx, cy, rx, ry, rot, a0, a1); g.stroke(); g.restore(); }
     ring(Math.PI, Math.PI * 2);
-    /* 人物：まるごと前 */
-    g.drawImage(cut, sx + box[0] * pw, sy + box[1] * ph, (box[2] - box[0]) * pw, (box[3] - box[1]) * ph);
+    /* 融合：字の帯の中では、人物は字の形の中だけに見える（字のすき間と O の穴が体を横切る）。
+       頭（首より上）と、字の下に出た脚・足だけは、字の前にまるごと出る */
+    var cx0 = sx + box[0] * pw, cy0 = sy + box[1] * ph, cw0 = (box[2] - box[0]) * pw, ch0 = (box[3] - box[1]) * ph;
+    g.save(); g.beginPath(); g.rect(0, 0, W, neckY); g.rect(0, base + 2, W, H); g.clip(); g.drawImage(cut, cx0, cy0, cw0, ch0); g.restore();
     ring(0, Math.PI);
     /* 下の文字 */
     g.fillStyle = CREAM; g.textAlign = "center"; g.font = "400 30px Anton"; if (g.letterSpacing !== undefined) g.letterSpacing = "9px";
