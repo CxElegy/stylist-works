@@ -45,6 +45,7 @@
 | | `13f.html` | 小红书「版式设计 4 个心法」（控えめ・焦点 1 つ・四隅の小さな文字）。点検ページ `13f-check.html`、手本 `images/ref/layout/`（以前の 13f.html は 13D への転送だった。2026-12-04 にこの版で置きかえ） |
 | | `13g.html` | 小红书「绝美提示词分享」の古い印刷ポスター（大きな 1 語＋突き出る人物＋CMY 網点＋ORIGINAL）。canvas で描く。点検 `13g-check.html`、手本 `images/ref/poster/`。人物の位置は `data/cutbox.json`、首の高さは切り抜きの形から探す |
 | | `13h.html` | **仕事を頼む人のためのサイト**（依頼主 2026-12-05「ポスターの貼り合わせではなく 1 つのサイトを、使う人の目で」）。最初の画面に作品、ジャンルで絞る（URL `#works/kids`）、拡大から相談メール、アドレスのコピー。経歴のダミー行は出さない。点検 `13h-check.html` |
+| | `13h-particles.html` | **粒子カード**（Framer「Particle Team Cards」、依頼主 2026-12-07）。部品 `assets/js/particle-cards.js`（`ParticleCards.mount(箱, {src, mask})`）、人物の切り抜き `images/cutout/mask-*.png`。13H の Genres はこのカード 6 枚に入れかえ済み。携帯は 1 回目で写真、2 回目で作品へ。点検 `13h-particles-check.html`（自己評価 7） |
 | | `13z.html` | 切り片のポスター（評価が低い） |
 | | `13-assets.html` | 素材待ちの 3 案（13J〜13L）の説明 |
 | ロゴ | `logo.html` | ロゴ案の一覧（3 つのボタンで評価、質感のタブ） |

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<title>Akari Ito — Genres</title><!--vpc-2-->
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 粒子カード（手本：Framer「Particle Team Cards」）。チームの人の代わりに、伊藤さんの 6 つのジャンル。
+   カードの部品（手本を数えた値）：白に近いカード・角丸・やわらかい影／左上に「01」の小さな札／写真の枠も角丸／下に名前（太め）と役割（灰）／右下に丸い矢印（指すと黒く塗られる）／カードは互い違いに上下にずれる */
+@font-face { font-family: "Inter"; src: url(assets/fonts/inter-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --bg: #dddbd6; --card: #f6f4f0; --ink: #1c1b19; --mute: #8a857c; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.5 Inter, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif; }
+main { max-width: 1240px; margin: 0 auto; padding: 56px 20px 80px; }
+h1 { font: 600 13px/1 "Courier New", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin: 0 0 28px; }
+.row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; align-items: start; }
+@media (min-width: 760px) { .row { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+@media (min-width: 1100px) { .row { grid-template-columns: repeat(6, 1fr); gap: 18px; } }
+.pc { display: block; background: var(--card); border-radius: 22px; padding: 9px 9px 14px; box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 12px 30px rgba(40,36,30,.10); text-decoration: none; color: inherit; transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s; }
+.pc:nth-child(even) { margin-top: 30px; }
+.pc:hover, .pc.on { transform: translateY(-4px); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 18px 36px rgba(40,36,30,.14); }
+.pc .ph { position: relative; border-radius: 15px; overflow: hidden; background: var(--card); }
+.pc .ph canvas { position: absolute; inset: 0; display: block; }   /* 枠の大きさは写真の縦横比で決め、点の絵は上に重ねる */
+.pc .no { position: absolute; left: 10px; top: 10px; z-index: 2; font: 500 10px/1 "Courier New", monospace; padding: 5px 7px; border-radius: 99px; background: rgba(246,244,240,.92); letter-spacing: .04em; }
+.pc .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 4px 0 6px; }
+.pc b { display: block; font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
+.pc small { display: block; color: var(--mute); font-size: 12px; margin-top: 1px; }
+.pc .go { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(28,27,25,.18); display: grid; place-items: center; font-size: 14px; transition: background .35s, color .35s, border-color .35s; }
+.pc:hover .go, .pc.on .go { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.note { margin-top: 40px; color: var(--mute); font-size: 13px; }
+.note a { color: inherit; }
+</style></head><body><main>
+<h1>Akari Ito — Styling by genre</h1>
+<div class="row" id="row"></div>
+<p class="note">指す（携帯は押す）と、点が散って色の写真が現れます。もう一度押すと、そのジャンルの作品へ。<a href="13h.html">13H へ</a>／<a href="13h-particles-check.html">手本と並べた点検</a></p>
+</main>
+<script src="data/sizes.js"></script>
+<script src="data/selection.js"></script>
+<script src="assets/js/particle-cards.js"></script>
+<script>
+(function () {
+  "use strict";
+  var SZ = window.SIZES || {}, G = (window.SELECTION || {}).groups || [];
+  var PICK = { beauty: "images/works/biteki-portrait-03.jpg", casual: "images/tumblr/01-uniqlo-04.jpg", elegance: "images/tumblr/07-global-work-01.jpg", portrait: "images/works/orangepage-04.jpg", kids: "images/tumblr/06-kids-09.jpg", editorial: "images/tumblr/08-test-shoot-07.jpg" };
+  var row = document.getElementById("row"), touch = matchMedia("(hover: none)").matches, cards = [];
+  G.forEach(function (g, i) {
+    var src = PICK[g.id]; if (!src) return; var s = SZ[src] || [3, 4];
+    var a = document.createElement("a"); a.className = "pc"; a.href = "13h.html#works/" + g.id;
+    a.innerHTML = '<div class="ph" style="aspect-ratio:' + s[0] + '/' + s[1] + '"><span class="no">' + String(i + 1).padStart(2, "0") + " · " + (g.items || []).length + ' works</span></div><div class="meta"><div><b></b><small></small></div><span class="go" aria-hidden="true">→</span></div>';
+    a.querySelector("b").textContent = g.en; a.querySelector("small").textContent = g.title;
+    a.setAttribute("aria-label", g.en + " " + g.title + " の作品を見る");
+    row.appendChild(a);
+    var pc = ParticleCards.mount(a.querySelector(".ph"), { src: src, mask: "images/cutout/mask-" + src.split("/").pop().replace(/\.\w+$/, "") + ".png" }); cards.push({ a: a, pc: pc });
+    a.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { pc.show(e); a.classList.add("on"); } });
+    a.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { pc.hide(e); a.classList.remove("on"); } });
+    a.addEventListener("focus", function () { if (!a.matches(":focus-visible")) return; pc.show(); a.classList.add("on"); }); a.addEventListener("blur", function () { pc.hide(); a.classList.remove("on"); });
+    /* 携帯：1 回目の押しで写真を見せ、2 回目でジャンルへ */
+    var pt = touch ? "touch" : "mouse"; a.addEventListener("pointerdown", function (e) { pt = e.pointerType; });
+    a.addEventListener("click", function (e) { if (pt === "mouse") return; if (!pc.on) { e.preventDefault(); cards.forEach(function (c) { if (c.pc.on) { c.pc.hide(); c.a.classList.remove("on"); } }); var r = a.getBoundingClientRect(); pc.show({ clientX: e.clientX || r.left + r.width / 2, clientY: e.clientY || r.top + r.height / 2 }); a.classList.add("on"); } });
+  });
+  window.__cards = cards; window.__ready = true;
+})();
+</script>
+</body></html>

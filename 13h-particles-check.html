@@ -1,0 +1,35 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>粒子カード 点検</title><!--vpcc-1--><!--vrvc-2--><style>
+body{margin:0;background:#f3eee3;color:#111;font:14px/1.75 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}main{max-width:1180px;margin:0 auto;padding:24px 14px 60px}h1{font-size:22px;margin:0 0 6px}h2{font-size:16px;margin:28px 0 8px;padding-top:12px;border-top:2px solid #111}
+p,li{max-width:58em}.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}figure{margin:0;background:#fff;border:1px solid #d8d0c2;padding:6px}figure img{display:block;width:100%;height:auto}figcaption{font-size:12px;color:#5b5750;margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{border:1px solid #d8d0c2;padding:6px 8px;text-align:left;vertical-align:top}a{color:inherit}.go{display:inline-block;margin:6px 0;padding:10px 18px;background:#d9541e;color:#fff;border-radius:99px;text-decoration:none}
+</style></head><body><main>
+<h1>粒子カード（ジャンルの入口）</h1>
+<p>手本：Framer「Particle Team Cards」（小红书「Framer神仙组件！鼠标悬停解锁粒子人像」動画）。指すと、黒い点の網でできた人物の点が外へ散り、色の写真が粗いモザイクから現れる。</p>
+<a class="go" href="13h-particles.html">単独で開く</a>　<a class="go" href="13h.html#genres">13H の Genres に入れた版</a>
+<h2>1. 手本と再現</h2>
+<div class="row"><figure><img src="images/ref/particles/ref-z1_2.jpg" alt=""><figcaption>手本：左＝指した後の写真、右＝待っている時の点の網</figcaption></figure>
+<figure><img src="images/ref/particles/mine-idle.jpg" alt=""><figcaption>再現：待っている時（人物の上だけ点）</figcaption></figure></div>
+<div class="row" style="margin-top:10px"><figure><img src="images/ref/particles/ref-strip.jpg" alt=""><figcaption>手本：順に指していく</figcaption></figure>
+<figure><img src="images/ref/particles/mine-strip.jpg" alt=""><figcaption>再現：進み具合 0 → 0.12 → 0.25 → 0.38 → 0.5 → 0.62 → 0.8 → 1（Kids）</figcaption></figure></div>
+<div class="row" style="margin-top:10px"><figure><img src="images/ref/particles/mine-h-desk-hover.jpg" alt=""><figcaption>13H に入れた版（パソコン、Elegance を指した所）</figcaption></figure>
+<figure><img src="images/ref/particles/mine-phone.jpg" alt=""><figcaption>携帯：左＝そのまま、右＝1 回押した所（2 回目で作品へ）</figcaption></figure></div>
+<h2>2. 部品ごとの点検（手本を数えた値と比べる）</h2>
+<table><tr><th>部品</th><th>手本</th><th>再現</th><th>判定</th></tr>
+<tr><td>点の格子</td><td>正方形、横に約 42 個、墨 1 色</td><td>横 42 個、墨 #1c1b19</td><td>○</td></tr>
+<tr><td>点の大きさ</td><td>暗い所ほど大きい、明るい所はほぼなし</td><td>写真ごとに明るさを広げて決める</td><td>○</td></tr>
+<tr><td>地（背景）</td><td>人物の外はうすい・ほぼ白</td><td>切り抜きの形で、人物の外は点を弱く／なし（第 1 版は背景の壁まで点になっていた）</td><td>○</td></tr>
+<tr><td>散り方</td><td>カーソルから外へ、約 0.5 秒で消える</td><td>指した所から外へ、0〜0.6 で消える</td><td>○</td></tr>
+<tr><td>写真の出方</td><td>粗いモザイク → 細かく、約 0.7 秒</td><td>点の 1.8 倍のモザイク → 細かく、0.75 秒</td><td>○</td></tr>
+<tr><td>離した時</td><td>逆に戻る</td><td>0.9 秒で戻る</td><td>○</td></tr>
+<tr><td>カード</td><td>白いカード、番号、名前＋肩書き、丸い矢印が黒く塗られる</td><td>同じ部品。名前は 13H の明朝、肩書きの代わりにジャンルの和名</td><td>○</td></tr>
+<tr><td>写真の枠</td><td>どのカードも同じ縦横比（写真を切っている）</td><td>写真を切らない決まりなので、写真ごとの縦横比。カードの高さがそろわない</td><td>△</td></tr>
+<tr><td>携帯</td><td>（手本はマウスだけ）</td><td>1 回目の押しで写真、2 回目でジャンルの作品へ（第 1 版はすぐ移動していた）</td><td>○</td></tr>
+<tr><td>明るい服</td><td>白いシャツ部分は点がほぼない</td><td>人物の形を残すため小さな点を置いた。Beauty の白いブラウスが灰色の面に見える</td><td>△</td></tr></table>
+<h2>3. 自分で見直して直したこと（第 1 版 → 第 2 版）</h2>
+<ul><li>背景まで点になっていた（Kids の水色の壁、Elegance の床）→ 切り抜きの形で人物の上だけに。</li>
+<li>携帯で 1 回押すとすぐ移動していた（押すとリンクに焦点が当たり「もう見せた」扱いになっていた）→ キーボードの時だけ焦点で見せる。</li>
+<li>肩書きが 2 行に折れていた → 1 行（作品数は番号の札へ）。</li>
+<li>途中の様子を見ていなかった（画面写しが速さに追いつかず、全部「出きった」絵になっていた）→ 進み具合を指定して 8 段階を撮って確認。</li>
+<li>13H の Genres（名前の一覧）を、この粒子カード 6 枚に入れかえた。押すと Works がそのジャンルに絞られる。</li></ul>
+<p><b>自己評価：7／10。</b>点の網・散り方・写真の出方は手本どおり。下げている理由：カードの高さがそろわない（写真を切らない決まりを優先）、明るい服が灰色の面に見える所がある、パソコンで 3 列だとカードが大きく、6 枚で画面 2 つ分になる。</p>
+</main></body></html>
