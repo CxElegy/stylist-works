@@ -1,13 +1,26 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>なぞって見せる 点検</title><style>
-body{margin:0;background:#f3eee3;color:#111;font:14px/1.7 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}main{max-width:1180px;margin:0 auto;padding:24px 14px 60px}h1{font-size:22px;margin:0 0 6px}h2{font-size:16px;margin:28px 0 8px;padding-top:12px;border-top:2px solid #111}
-p{max-width:56em}.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;align-items:start}figure{margin:0;background:#fff;border:1px solid #d8d0c2;padding:6px}figure img{display:block;width:100%;height:auto}figcaption{font-size:12px;color:#5b5750;margin-top:4px}
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>なぞって着替える 点検</title><!--vrvc-2--><style>
+body{margin:0;background:#f3eee3;color:#111;font:14px/1.75 "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",Meiryo,sans-serif}main{max-width:1180px;margin:0 auto;padding:24px 14px 60px}h1{font-size:22px;margin:0 0 6px}h2{font-size:16px;margin:28px 0 8px;padding-top:12px;border-top:2px solid #111}
+p,li{max-width:58em}.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}figure{margin:0;background:#fff;border:1px solid #d8d0c2;padding:6px}figure img{display:block;width:100%;height:auto}figcaption{font-size:12px;color:#5b5750;margin-top:4px}
 table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}th,td{border:1px solid #d8d0c2;padding:6px 8px;text-align:left;vertical-align:top}a{color:inherit}.go{display:inline-block;margin:6px 0;padding:10px 18px;background:#d9541e;color:#fff;border-radius:99px;text-decoration:none}
 </style></head><body><main>
-<h1>なぞると次のモデルが見える（Hover Reveal）</h1>
-<p>手本：小红书「AI审美积累丨Vibecoding高级感网站设计（一）」の 1 つめ、Lando Norris の公式サイト（動画 0〜6 秒）。人物の上をなぞると、筆の跡の中だけ別の姿が見え、跡はすぐ消えます。伊藤さん版では、跡の中に「次のモデル」が見え、押すとそのモデルに入れかわります。</p>
-<a class="go" href="13h-reveal.html">再現を開く（パソコンはマウスでなぞる／携帯は指でなぞる・押す）</a>
-<h2>手本</h2><div class="row"><figure><img src="images/ref/reveal/ref-intro.jpg" alt=""><figcaption>はじめ：署名だけ</figcaption></figure><figure><img src="images/ref/reveal/ref-reveal.jpg" alt=""><figcaption>なぞった跡の中だけ、ヘルメット姿</figcaption></figure><figure><img src="images/ref/reveal/ref-frames.jpg" alt=""><figcaption>0.2 秒ごと（3.4〜5.8 秒）：跡ができて、約 1 秒で消える</figcaption></figure></div>
-<h2>再現</h2><div class="row"><figure><img src="images/ref/reveal/mine-0.jpg" alt=""><figcaption>はじめ：ロゴ N1 だけ</figcaption></figure><figure><img src="images/ref/reveal/mine-2.jpg" alt=""><figcaption>なぞった直後：跡の中に次のモデル（頭の位置をそろえてある）</figcaption></figure><figure><img src="images/ref/reveal/mine-3.jpg" alt=""><figcaption>0.5 秒後：消えていく</figcaption></figure><figure><img src="images/ref/reveal/mine-phone.jpg" alt=""><figcaption>携帯：触らないとひとりでになぞる</figcaption></figure></div>
-<h2>点検（部品ごと）</h2><table><tr><th>手本</th><th>再現</th><th>点検</th></tr><tr><td>はじめは署名だけ（約 1.2 秒）→ 人物へ</td><td>ロゴ N1 だけ 1.2 秒 → 人物がふわっと出る（署名の代わりに依頼主と家族が選んだロゴ）</td><td>○</td></tr><tr><td>白地のまん中に、胸から上の人物（切り抜き）</td><td>切り抜きを頭の大きさで合わせ、頭の中心を画面のまん中に</td><td>○</td></tr><tr><td>地にうすい細い波線</td><td>うすい等高線のような波線</td><td>○</td></tr><tr><td>なぞった所に、やわらかいふちの筆の跡。跡の中だけ同じ位置の別の絵</td><td>跡の中だけ「次のモデル」。頭の位置と大きさを切り抜きの形から測ってそろえる</td><td>○（手本は同じ人のヘルメット姿。こちらは別の人）</td></tr><tr><td>跡は約 1 秒で消える</td><td>約 1 秒で消える</td><td>○</td></tr><tr><td>地の上では灰色のもや</td><td>次の絵の地を灰色にして、もやに見える</td><td>○</td></tr><tr><td>四隅：字標・小さな印・色つきボタン・左下の小さなカード</td><td>左上 N1、上中央 STYLIST、右上 WORKS（焦げ橙）と CONTACT、左下「NOW SHOWING ジャンル」</td><td>○</td></tr><tr><td>（手本に無い）携帯ではなぞれない人もいる</td><td>しばらく触らないと、ひとりでに顔の前をなぞる。押すと次のモデルに入れかわる。動きを減らす設定では自動でなぞらない</td><td>—</td></tr></table>
-<p>自己評価：7／10。動きの仕組み（跡・消える速さ・地のもや・四隅）は手本どおり。差：手本は「同じ人の別の姿」を同じ構図で撮った 2 枚なので、跡の中が体の続きに見える。こちらは別の人なので、顔の形や服がずれる。同じポーズで撮った 2 枚（たとえば同じモデルの別のスタイリング）があれば、手本と同じ見え方になる。画像の確認は画面の無い環境でしたので、実機での手ざわりは未確認。</p>
+<h1>なぞると、同じ人が別のスタイリングに着替わる（第 2 版）</h1>
+<p>手本：Lando Norris 公式サイトのはじめの画面（小红书「Vibecoding高级感网站设计（一）」動画 0〜6 秒）。前の版（依頼主 1 点）は、跡の中が<b>別の人</b>、跡が<b>丸いぼかし</b>でした。第 2 版は、審美図鑑の 2 つの決まり（「聪明的抄：先抽離、再縫合」と「让 AI 做好看 3D 的五步」）に沿って作り直しました。</p>
+<a class="go" href="13h-reveal.html">開く（パソコンはマウスで、携帯は指でなぞる・押すと入れかえ）</a>
+<h2>1. 先に抽離（一度に 1 つだけ変えて、味が消えるか）</h2>
+<div class="row"><figure><img src="images/ref/reveal/extract.jpg" alt=""><figcaption>左から：いまの版／跡の中を別の人に（すぐ味が消える＝決定的）／跡を丸いぼかしに（消しゴムに見える）／地の霧なし（体の外で跡が見えない）</figcaption></figure></div>
+<p>一言の本質：「なでた所だけ、<b>同じ人のもう一つの姿</b>が、霧の切れ間からはっきり現れ、すぐ閉じる」。伊藤さんのもう一つの姿＝<b>スタイリスト本人の仕事</b>なので、同じモデルの 6 つのスタイリング（同じ撮影の写真）を使いました。</p>
+<h2>2. 手本と再現</h2>
+<div class="row"><figure><img src="images/ref/reveal/ref-frames.jpg" alt=""><figcaption>手本：0.2 秒ごと</figcaption></figure><figure><img src="images/ref/reveal/v2-seq.jpg" alt=""><figcaption>再現（パソコン）：待ち／なぞって 0.05・0.3・0.7・1.2・1.6 秒後</figcaption></figure><figure><img src="images/ref/reveal/v2-phone.jpg" alt=""><figcaption>再現（携帯）：待ち／0.3・0.7・1.2 秒後</figcaption></figure><figure><img src="images/ref/reveal/v2-zoom.jpg" alt=""><figcaption>拡大（0.3 秒後）</figcaption></figure></div>
+<h2>3. 作り方</h2>
+<ul><li>WebGL の流体（速度・渦・圧力・色素）。指が色素を落とし、流れで広がり、約 1.2 秒で閉じる。跡の中だけ灰色の霧（手本を測った #E4E2DB）と次のスタイリング。</li>
+<li>6 つのスタイリングを切り抜き、頭のてっぺん・全身の高さ・頭の中心でそろえた。顔は入れかえない（入れかえると写真の向きの違いで別人に見えるため）。</li>
+<li>基準（数字）：<code>verify/LOOK-reveal.md</code>。記録：<code>verify/investigations/reveal.md</code>。落とし穴：<code>verify/WEBGL-TRAPS.md</code>。</li></ul>
+<h2>4. 独立した評審（毎回新しく、画像と基準だけを見せる）</h2>
+<table><tr><th>回</th><th>点</th><th>いちばん大きな問題</th></tr>
+<tr><td>1</td><td>3</td><td>全身で人物が小さく、灰色の霧ばかり目立つ</td></tr>
+<tr><td>2</td><td>5</td><td>ベージュにベージュで変化が見えない／霧がひとかたまり</td></tr>
+<tr><td>3</td><td>4</td><td>次の服が体の外へはみ出して羽のよう</td></tr>
+<tr><td>4</td><td>4</td><td>体の形で切ると継ぎはぎに見える</td></tr>
+<tr><td>5</td><td>4</td><td>胸の一片だけでは「別のスタイリング」と読めない</td></tr></table>
+<p><b>自己評価：5／10（評審は 4）。8 には届いていません。</b>理由：手本は同じ構図で撮った 2 枚（ヘルメットあり・なし）なので、一片でも「同じ人のもう一つの姿」と読めます。手元の写真は別のポーズ・別の向きなので、胸の一片はセーターの柄に見えやすく、顔の位置合わせも合いませんでした。同じポーズで 2 つのスタイリングを撮った写真の組があれば、手本と同じ見え方にできます。</p>
 </main></body></html>
