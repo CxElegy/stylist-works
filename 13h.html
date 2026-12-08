@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Akari Ito — Stylist</title><!--v13h-3-->
+<title>Akari Ito — Stylist</title><!--v13h-4-->
 <meta name="description" content="">
 <link rel="preload" href="assets/fonts/bodoni-moda-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -82,19 +82,27 @@ h2 { font: 700 clamp(36px, 10vw, 64px)/1 var(--serif); letter-spacing: -.005em; 
 .gidx { padding: 8vh 0 2vh; }
 /* ジャンル：粒子カード（Framer「Particle Team Cards」から。部品は assets/js/particle-cards.js） */
 .gidx .ghint { font-size: 12px; color: var(--mute); margin: 8px 0 0; }
-.pcs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; align-items: start; }
-@media (min-width: 900px) { .pcs { grid-template-columns: repeat(3, 1fr); gap: 22px; } .pc:nth-child(3n+2) { margin-top: 34px; } }
-@media (max-width: 899px) { .pc:nth-child(even) { margin-top: 24px; } }
-.pc { display: block; background: #f8f4ec; border-radius: 20px; padding: 8px 8px 12px; box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 12px 30px rgba(40,36,30,.09); text-decoration: none; color: inherit; transition: transform .5s cubic-bezier(.2,.7,.2,1), box-shadow .5s; }
-.pc:hover, .pc.on { transform: translateY(-4px); box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 18px 36px rgba(40,36,30,.14); }
-.pc .ph { position: relative; border-radius: 14px; overflow: hidden; background: #f8f4ec; }
-.pc .ph canvas { position: absolute; inset: 0; display: block; }
-.pc .no { position: absolute; left: 9px; top: 9px; z-index: 2; font: 400 10px/1 var(--type); padding: 5px 7px; border-radius: 99px; background: rgba(248,244,236,.92); }
-.pc .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 4px 0 6px; }
-.pc b { display: block; font: 700 clamp(18px, 4.6vw, 24px)/1.05 var(--serif); }
-.pc small { display: block; color: var(--mute); font-size: 12px; margin-top: 3px; }
-.pc .go { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; transition: background .35s, color .35s, border-color .35s; }
-.pc:hover .go, .pc.on .go { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+/* ジャンル：下へ進むと 1 ジャンルずつ。画面に止まったまま、点の網がほどけて色の写真になる（Framer「Particle Team Cards」の動きを、指す代わりにスクロールで） */
+.gch { margin-top: 6vh; }
+.ch { position: relative; height: 210svh; }
+.ch .stick { position: sticky; top: 56px; height: calc(100svh - 56px); display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; gap: 14px; padding: 10px 0 18px; }
+.ch .ph { position: relative; height: min(54svh, 150vw); max-width: 100%; }
+.ch .ph canvas { position: absolute; inset: 0; display: block; }
+.ch .tx { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 4px 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.ch .no { font: 400 12px/1 var(--type); color: var(--mute); align-self: start; padding-top: 6px; }
+.ch h3 { margin: 0; font: 700 clamp(40px, 12vw, 112px)/.95 var(--serif); letter-spacing: -.01em; overflow: hidden; }
+.ch h3 span { display: inline-block; transform: translateY(var(--ty, 100%)); }
+.ch .ja { margin: 0; font-size: 13px; color: var(--mute); grid-column: 2; white-space: nowrap; }
+.ch .more { grid-column: 2; justify-self: start; margin-top: 8px; font: 400 12px/1 var(--type); color: var(--ink); text-decoration: none; border: 1px solid var(--ink); border-radius: 99px; padding: 10px 14px; white-space: nowrap; opacity: var(--mo, 0); transition: background .3s, color .3s; }
+.ch .more:hover { background: var(--ink); color: var(--paper); }
+@media (min-width: 900px) {
+  .ch .stick { grid-template-rows: none; grid-template-columns: 1.15fr 1fr; gap: 6vw; justify-items: start; }
+  .ch .ph { height: min(78svh, 820px); justify-self: center; }
+  .ch:nth-child(even) .ph { order: 2; }
+  .ch .tx { grid-template-columns: auto 1fr; border-top: 0; align-self: center; }
+  .ch .more { margin-top: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .ch { height: auto; } .ch .stick { position: static; height: auto; } .ch h3 span { transform: none; } .ch .more { opacity: 1; } }
 
 .gidx .box { display: grid; gap: 0; margin-top: 18px; }
 .gidx ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
@@ -209,8 +217,8 @@ html.has-cur .cur-dot { display: block; } html.has-cur .cur-ring { display: flex
 
   <section class="gidx" id="genres" aria-labelledby="h-genres"><div class="wrap">
     <h2 id="h-genres">Genres</h2>
-    <p class="ghint">指す（携帯は押す）と点が散って写真が現れ、もう一度押すとそのジャンルの作品へ。</p>
-    <div class="pcs" id="glist"></div>
+    <p class="ghint">下へ進むと、点がほどけて写真になります。</p>
+    <div class="gch" id="glist"></div>
   </div></section>
 
   <section class="works" id="works" aria-labelledby="h-works"><div class="wrap">
@@ -286,27 +294,30 @@ html.has-cur .cur-dot { display: block; } html.has-cur .cur-ring { display: flex
   sizeStage(); addEventListener("resize", sizeStage);
   $("cn-l").textContent = P.role || ""; $("cn-r").innerHTML = ""; G.slice(0, 3).forEach(function (g, i) { if (i) $("cn-r").appendChild(el("br")); $("cn-r").appendChild(document.createTextNode(g.en)); });
 
-  /* ジャンル：粒子カード。マウスは指すと点が散って写真、押すと作品へ。携帯は 1 回目で写真、2 回目で作品へ */
-  var gl = $("glist"), touch = matchMedia("(hover: none)").matches, cards = [];
+  /* ジャンル：1 ジャンルずつ画面に止まり、下へ進むほど点の網がほどけて写真になる */
+  var gl = $("glist"), chs = [], reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var PICK = { beauty: "images/works/biteki-portrait-03.jpg", casual: "images/tumblr/01-uniqlo-04.jpg", elegance: "images/tumblr/07-global-work-01.jpg", portrait: "images/works/orangepage-04.jpg", kids: "images/tumblr/06-kids-09.jpg", editorial: "images/tumblr/08-test-shoot-07.jpg" };
-  function toWorks(id) { setG(id, false); var y = $("works").getBoundingClientRect().top + scrollY - 56; scrollTo({ top: y, behavior: "smooth" }); }
   G.forEach(function (g, i) {
-    var src = PICK[g.id] || g.items[0], s = (window.SIZES || {})[src] || [3, 4], a = el("a", "pc"); a.href = "#works/" + g.id;
-    a.setAttribute("aria-label", g.en + " " + g.title + " の作品を見る");
-    var ph = el("div", "ph"); ph.style.aspectRatio = s[0] + "/" + s[1]; ph.appendChild(el("span", "no", pad(i + 1) + " · " + pad(g.items.length) + " works")); a.appendChild(ph);
-    var m = el("div", "meta"), tx = el("div"); tx.appendChild(el("b", "", g.en)); tx.appendChild(el("small", "", g.title)); m.appendChild(tx); var go = el("span", "go", "→"); go.setAttribute("aria-hidden", "true"); m.appendChild(go); a.appendChild(m);
-    gl.appendChild(a);
+    var src = PICK[g.id] || g.items[0], s = (window.SIZES || {})[src] || [3, 4], ar = el("article", "ch"), st = el("div", "stick"); ar.appendChild(st);
+    var ph = el("div", "ph"); ph.style.aspectRatio = s[0] + "/" + s[1]; st.appendChild(ph);
+    var tx = el("div", "tx"); tx.appendChild(el("span", "no", pad(i + 1) + " / " + pad(G.length)));
+    var h3 = el("h3"); h3.appendChild(el("span", "", g.en)); tx.appendChild(h3); tx.appendChild(el("p", "ja", g.title + "　" + pad(g.items.length) + " works"));
+    var a = el("a", "more", "このジャンルの作品 →"); a.href = "#works/" + g.id; a.addEventListener("click", function (e) { e.preventDefault(); setG(g.id, false); var y = $("works").getBoundingClientRect().top + scrollY - 56; scrollTo({ top: y, behavior: "smooth" }); }); tx.appendChild(a);
+    st.appendChild(tx); gl.appendChild(ar);
     var mk = PICK[g.id] ? "images/cutout/mask-" + src.split("/").pop().replace(/\.\w+$/, "") + ".png" : null;
-    var pc = ParticleCards.mount(ph, { src: src, mask: mk }); cards.push({ a: a, pc: pc });
-    a.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { pc.show(e); a.classList.add("on"); } });
-    a.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { pc.hide(e); a.classList.remove("on"); } });
-    a.addEventListener("focus", function () { if (!a.matches(":focus-visible")) return; pc.show(); a.classList.add("on"); }); a.addEventListener("blur", function () { pc.hide(); a.classList.remove("on"); });
-    var pt = touch ? "touch" : "mouse"; a.addEventListener("pointerdown", function (e) { pt = e.pointerType; });
-    a.addEventListener("click", function (e) { e.preventDefault();
-      if (pt !== "mouse" && !pc.on) { cards.forEach(function (c) { if (c.pc.on) { c.pc.hide(); c.a.classList.remove("on"); } }); var r = a.getBoundingClientRect(); pc.show({ clientX: e.clientX || r.left + r.width / 2, clientY: e.clientY || r.top + r.height / 2 }); a.classList.add("on"); return; }
-      toWorks(g.id); });
+    chs.push({ ar: ar, pc: ParticleCards.mount(ph, { src: src, mask: mk, cols: 64 }), last: -1 });
   });
-  window.__cards = cards;
+  function sstep(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
+  var tick = 0;
+  function onScroll() { tick = 0; var vh = innerHeight;
+    chs.forEach(function (c) { var r = c.ar.getBoundingClientRect(); if (r.bottom < -vh || r.top > vh * 2) return;
+      var p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh))), t = reduce ? 1 : sstep(.12, .62, p);   /* 止まってから 1 割進むとほどけ始め、6 割で写真 */
+      if (Math.abs(t - c.last) > .002) { c.pc.seek(t, { x: .5, y: .3 }); c.last = t; }
+      var enter = reduce ? 1 : sstep(-.35, .05, -r.top / vh); c.ar.style.setProperty("--ty", (100 - enter * 100) + "%"); c.ar.style.setProperty("--mo", reduce ? 1 : sstep(.5, .7, p)); });
+  }
+  addEventListener("scroll", function () { if (!tick) tick = requestAnimationFrame(onScroll); }, { passive: true }); addEventListener("resize", onScroll); setTimeout(onScroll, 300);
+  window.__chs = chs;
+
 
   /* 作品：ジャンルで絞る */
   var cur = "all", list = ALL;
