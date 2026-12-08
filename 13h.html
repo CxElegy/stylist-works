@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Akari Ito — Stylist</title><!--v13h-4-->
+<title>Akari Ito — Stylist</title><!--v13h-5-->
 <meta name="description" content="">
 <link rel="preload" href="assets/fonts/bodoni-moda-700-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -33,6 +33,7 @@
 }
 @media (min-width: 900px) { :root { --pad: 40px; } }
 * { box-sizing: border-box; }
+html.lenis, html.lenis body { height: auto; } .lenis.lenis-smooth { scroll-behavior: auto !important; } .lenis.lenis-stopped { overflow: hidden; }
 html { background: var(--paper); -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 112px; }
 body { margin: 0; color: var(--ink); font: 400 16px/1.8 var(--sans); }
 a { color: inherit; }
@@ -88,12 +89,13 @@ h2 { font: 700 clamp(36px, 10vw, 64px)/1 var(--serif); letter-spacing: -.005em; 
 .ch .stick { position: sticky; top: 56px; height: calc(100svh - 56px); display: grid; grid-template-rows: 1fr auto; align-items: center; justify-items: center; gap: 14px; padding: 10px 0 18px; }
 .ch .ph { position: relative; height: min(54svh, 150vw); max-width: 100%; }
 .ch .ph canvas { position: absolute; inset: 0; display: block; }
+.ch .stick { contain: layout paint; }
 .ch .tx { width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 4px 14px; border-top: 1px solid var(--line); padding-top: 12px; }
 .ch .no { font: 400 12px/1 var(--type); color: var(--mute); align-self: start; padding-top: 6px; }
 .ch h3 { margin: 0; font: 700 clamp(40px, 12vw, 112px)/.95 var(--serif); letter-spacing: -.01em; overflow: hidden; }
-.ch h3 span { display: inline-block; transform: translateY(var(--ty, 100%)); }
+.ch h3 span { display: inline-block; transform: translate3d(0, 100%, 0); will-change: transform; }
 .ch .ja { margin: 0; font-size: 13px; color: var(--mute); grid-column: 2; white-space: nowrap; }
-.ch .more { grid-column: 2; justify-self: start; margin-top: 8px; font: 400 12px/1 var(--type); color: var(--ink); text-decoration: none; border: 1px solid var(--ink); border-radius: 99px; padding: 10px 14px; white-space: nowrap; opacity: var(--mo, 0); transition: background .3s, color .3s; }
+.ch .more { grid-column: 2; justify-self: start; margin-top: 8px; font: 400 12px/1 var(--type); color: var(--ink); text-decoration: none; border: 1px solid var(--ink); border-radius: 99px; padding: 10px 14px; white-space: nowrap; opacity: 0; visibility: hidden; transition: background .3s, color .3s; }
 .ch .more:hover { background: var(--ink); color: var(--paper); }
 @media (min-width: 900px) {
   .ch .stick { grid-template-rows: none; grid-template-columns: 1.15fr 1fr; gap: 6vw; justify-items: start; }
@@ -102,7 +104,7 @@ h2 { font: 700 clamp(36px, 10vw, 64px)/1 var(--serif); letter-spacing: -.005em; 
   .ch .tx { grid-template-columns: auto 1fr; border-top: 0; align-self: center; }
   .ch .more { margin-top: 22px; }
 }
-@media (prefers-reduced-motion: reduce) { .ch { height: auto; } .ch .stick { position: static; height: auto; } .ch h3 span { transform: none; } .ch .more { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ch { height: auto; } .ch .stick { position: static; height: auto; } .ch h3 span { transform: none !important; } .ch .more { opacity: 1 !important; visibility: visible !important; } }
 
 .gidx .box { display: grid; gap: 0; margin-top: 18px; }
 .gidx ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
@@ -266,6 +268,7 @@ html.has-cur .cur-dot { display: block; } html.has-cur .cur-ring { display: flex
 <script src="data/selection.js"></script>
 <script src="data/profile.js"></script>
 <script src="data/cutouts.js"></script>
+<script src="assets/vendor/lenis/lenis.min.js"></script>
 <script src="assets/js/particle-cards.js"></script>
 <script>
 (function () {
@@ -294,6 +297,18 @@ html.has-cur .cur-dot { display: block; } html.has-cur .cur-ring { display: flex
   sizeStage(); addEventListener("resize", sizeStage);
   $("cn-l").textContent = P.role || ""; $("cn-r").innerHTML = ""; G.slice(0, 3).forEach(function (g, i) { if (i) $("cn-r").appendChild(el("br")); $("cn-r").appendChild(document.createTextNode(g.en)); });
 
+
+  /* なめらかなスクロール（パソコンのマウス・トラックパッドだけ。携帯は OS の慣性スクロールのまま）。Lenis 1.1.13、MIT */
+  var lenis = null;
+  if (window.Lenis && !matchMedia("(prefers-reduced-motion: reduce)").matches && matchMedia("(pointer: fine)").matches) {
+    lenis = new Lenis({ lerp: .1, smoothWheel: true });
+    (function lr(tm) { lenis.raf(tm); requestAnimationFrame(lr); })(performance.now());
+    document.addEventListener("click", function (e) { if (e.defaultPrevented || e.button) return; var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+      var id = a.getAttribute("href").slice(1), to = id === "top" ? 0 : id ? document.getElementById(id) : null; if (to === null) return; e.preventDefault(); lenis.scrollTo(to === 0 ? 0 : to.getBoundingClientRect().top + scrollY - 112); });   /* 要素を渡すとホイール後にずれるので、位置を数で渡す */
+  }
+  function smoothTo(y) { if (lenis) lenis.scrollTo(y); else scrollTo({ top: y, behavior: "smooth" }); }
+  window.__lenis = lenis;
+
   /* ジャンル：1 ジャンルずつ画面に止まり、下へ進むほど点の網がほどけて写真になる */
   var gl = $("glist"), chs = [], reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   var PICK = { beauty: "images/works/biteki-portrait-03.jpg", casual: "images/tumblr/01-uniqlo-04.jpg", elegance: "images/tumblr/07-global-work-01.jpg", portrait: "images/works/orangepage-04.jpg", kids: "images/tumblr/06-kids-09.jpg", editorial: "images/tumblr/08-test-shoot-07.jpg" };
@@ -302,18 +317,31 @@ html.has-cur .cur-dot { display: block; } html.has-cur .cur-ring { display: flex
     var ph = el("div", "ph"); ph.style.aspectRatio = s[0] + "/" + s[1]; st.appendChild(ph);
     var tx = el("div", "tx"); tx.appendChild(el("span", "no", pad(i + 1) + " / " + pad(G.length)));
     var h3 = el("h3"); h3.appendChild(el("span", "", g.en)); tx.appendChild(h3); tx.appendChild(el("p", "ja", g.title + "　" + pad(g.items.length) + " works"));
-    var a = el("a", "more", "このジャンルの作品 →"); a.href = "#works/" + g.id; a.addEventListener("click", function (e) { e.preventDefault(); setG(g.id, false); var y = $("works").getBoundingClientRect().top + scrollY - 56; scrollTo({ top: y, behavior: "smooth" }); }); tx.appendChild(a);
+    var a = el("a", "more", "このジャンルの作品 →"); a.href = "#works/" + g.id; a.addEventListener("click", function (e) { e.preventDefault(); setG(g.id, false); var y = $("works").getBoundingClientRect().top + scrollY - 56; smoothTo(y); }); tx.appendChild(a);
     st.appendChild(tx); gl.appendChild(ar);
     var mk = PICK[g.id] ? "images/cutout/mask-" + src.split("/").pop().replace(/\.\w+$/, "") + ".png" : null;
-    chs.push({ ar: ar, pc: ParticleCards.mount(ph, { src: src, mask: mk, cols: 64 }), last: -1 });
+    chs.push({ ar: ar, sp: h3.firstChild, mo: a, pc: ParticleCards.mount(ph, { src: src, mask: mk, cols: 64 }), last: -1 });
   });
   function sstep(a, b, x) { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); }
-  var tick = 0;
+  /* スクロールで決まる「目標」へ、表示はなめらかに追いつく（ホイールの段差でカクッとしない）。描くのは動いている間だけ */
+  var tick = 0, anim = 0, lastNow = 0, FROM = { x: .5, y: .3 };
   function onScroll() { tick = 0; var vh = innerHeight;
     chs.forEach(function (c) { var r = c.ar.getBoundingClientRect(); if (r.bottom < -vh || r.top > vh * 2) return;
-      var p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh))), t = reduce ? 1 : sstep(.12, .62, p);   /* 止まってから 1 割進むとほどけ始め、6 割で写真 */
-      if (Math.abs(t - c.last) > .002) { c.pc.seek(t, { x: .5, y: .3 }); c.last = t; }
-      var enter = reduce ? 1 : sstep(-.35, .05, -r.top / vh); c.ar.style.setProperty("--ty", (100 - enter * 100) + "%"); c.ar.style.setProperty("--mo", reduce ? 1 : sstep(.5, .7, p)); });
+      var p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - vh)));
+      c.tt = reduce ? 1 : sstep(.12, .62, p);            /* 止まってから 1 割進むとほどけ始め、6 割で写真 */
+      c.te = reduce ? 1 : sstep(-.35, .05, -r.top / vh); /* 名前が下からせり上がる */
+      c.tm = reduce ? 1 : sstep(.5, .7, p);              /* 写真が出きったら「作品へ」 */
+      if (c.cur == null) { c.cur = c.tt; c.ce = c.te; c.cm = c.tm; } });
+    if (!anim) { lastNow = performance.now(); anim = requestAnimationFrame(ease); }
+  }
+  function ease(now) { var dt = Math.min(.05, Math.max(0, (now - lastNow) / 1000)); lastNow = now; var k = reduce ? 1 : 1 - Math.exp(-dt / .12), busy = false;
+    chs.forEach(function (c) { if (c.tt == null) return;
+      c.cur += (c.tt - c.cur) * k; c.ce += (c.te - c.ce) * k; c.cm += (c.tm - c.cm) * k;
+      if (Math.abs(c.tt - c.cur) + Math.abs(c.te - c.ce) + Math.abs(c.tm - c.cm) > .0015) busy = true; else { c.cur = c.tt; c.ce = c.te; c.cm = c.tm; }
+      if (Math.abs(c.cur - c.last) > .0004) { c.pc.seek(c.cur, FROM); c.last = c.cur; }
+      if (Math.abs(c.ce - c.le) > .0004 || c.le == null) { c.sp.style.transform = "translate3d(0," + (100 - c.ce * 100).toFixed(2) + "%,0)"; c.le = c.ce; }
+      if (Math.abs(c.cm - c.lm) > .002 || c.lm == null) { c.mo.style.opacity = c.cm.toFixed(3); c.mo.style.visibility = c.cm < .02 ? "hidden" : "visible"; c.lm = c.cm; } });
+    anim = busy ? requestAnimationFrame(ease) : 0;
   }
   addEventListener("scroll", function () { if (!tick) tick = requestAnimationFrame(onScroll); }, { passive: true }); addEventListener("resize", onScroll); setTimeout(onScroll, 300);
   window.__chs = chs;
@@ -333,7 +361,7 @@ html.has-cur .cur-dot { display: block; } html.has-cur .cur-ring { display: flex
     $("wcount").textContent = pad(list.length) + " works";
     var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var t = e.target; setTimeout(function () { t.classList.add("in"); }, (Array.prototype.indexOf.call(grid.children, t) % 4) * 70); io.unobserve(t); } }); }, { rootMargin: "0px 0px -6% 0px" }) : null;
     Array.prototype.forEach.call(grid.children, function (c) { if (io) io.observe(c); else c.classList.add("in"); });
-    if (scroll) { var y = $("works").getBoundingClientRect().top + scrollY - 56; scrollTo({ top: y, behavior: "smooth" }); }   /* 絞ったら、いつも作品の頭へ（短くなってページが跳ねても迷わない） */
+    if (scroll) { var y = $("works").getBoundingClientRect().top + scrollY - 56; smoothTo(y); }   /* 絞ったら、いつも作品の頭へ（短くなってページが跳ねても迷わない） */
     if (history.replaceState) history.replaceState(null, "", id === "all" ? location.pathname : "#works/" + id);
   }
   var hm = location.hash.match(/^#works\/(\w+)/); setG(hm && G.some(function (g) { return g.id === hm[1]; }) ? hm[1] : "all", false);
@@ -370,8 +398,8 @@ html.has-cur .cur-dot { display: block; } html.has-cur .cur-ring { display: flex
   var lb = $("lb"), li = $("lb-img"), L = [], k = 0, last = null;
   function show() { var w = L[k]; li.src = w.src; li.alt = (w.g ? w.g.title : "") + " の作品"; $("lb-g").textContent = w.g ? w.g.en : ""; $("lb-n").textContent = pad(k + 1) + " / " + pad(L.length);
     $("lb-c").href = P.email ? mailto("作品：" + (w.g ? w.g.en : "") + " " + pad(k + 1) + "\n" + location.href.split("#")[0] + "#works/" + (w.g ? w.g.id : "")) : "#contact"; }
-  function openLB(list2, i) { last = document.activeElement; L = list2; k = i; show(); lb.classList.add("open"); document.documentElement.style.overflow = "hidden"; $("lb-x").focus(); }
-  function close() { lb.classList.remove("open"); document.documentElement.style.overflow = ""; if (last) last.focus(); }
+  function openLB(list2, i) { last = document.activeElement; L = list2; k = i; show(); lb.classList.add("open"); document.documentElement.style.overflow = "hidden"; if (lenis) lenis.stop(); $("lb-x").focus(); }
+  function close() { lb.classList.remove("open"); document.documentElement.style.overflow = ""; if (lenis) lenis.start(); if (last) last.focus(); }
   function step(d) { k = (k + d + L.length) % L.length; show(); }
   $("lb-x").addEventListener("click", close); $("lb-p").addEventListener("click", function () { step(-1); }); $("lb-q").addEventListener("click", function () { step(1); });
   $("lb-c").addEventListener("click", function () { if (!P.email) close(); });
