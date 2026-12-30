@@ -34,6 +34,7 @@
 |---|---|---|
 | 最初の案 | `a-bold.html` `b-cool.html` `c-simple.html` `v2.html` | 1A〜1C、2A |
 | 11 | `r1-gregor.html` `r2-julia.html` `r3-friends.html` `r4-snog.html` | 参考サイト 4 つを調べて作り直した版（11A〜11D） |
+| 11 | `11d-final.html` | **決定版（2026-12-30）**。先方の依頼（12-29）：はじめの大きな文字を V1（Poiret One）にして強調せずふわっと消す／その後の名前ロゴとジャンル名を H8（Italiana）／プロフィール→profile、スタイリスト→stylist、お問い合わせ→mail＋封筒／色はそのまま（赤 #dc2f1e）。`python3 tools/build_11d_final.py` で `r4-snog.html` から作る（直接は直さない）。**残り：本当のメールアドレスと経歴の本文**（`data/profile.js`。経歴に「ダミー」が入っている間は画面に出ない） |
 | 12 | `12a.html`〜`12i.html` | 11 の部品の組み合わせ |
 | | `12j.html` | 12C（真ん中の名前の上を写真が流れる）＋選ばれたロゴ **N1** |
 | | `12k.html` | ブランド公式サイトの版式＋**切り抜いた人物**が巨大なロゴの前に立つ |
