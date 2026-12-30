@@ -1,4 +1,4 @@
-# 11D 定稿：r4-snog.html から 11d-final.html を作る。python3 tools/build_11d_final.py
+# 14（決定版。もとは 11D）：r4-snog.html から 14.html を作る。python3 tools/build_14.py
 # 依頼（2026-12-29）：はじめの大きな文字→V1（強調せず、ふわっと消える）／名前ロゴとジャンル名→H8／profile・stylist・mail＋封筒／色はそのまま（赤）
 import re
 h = open('r4-snog.html', encoding='utf-8').read()
@@ -17,8 +17,8 @@ def cut(a, b, new=''):
     global h
     i = h.index(a); j = h.index(b, i); h = h[:i] + new + h[j:]
 
-r('<meta charset="utf-8">', '<meta charset="utf-8"><!--v11df-1-->')
-r('stylist-works/r4-snog.html', 'stylist-works/11d-final.html')
+r('<meta charset="utf-8">', '<meta charset="utf-8"><!--v14-1-->')
+r('stylist-works/r4-snog.html', 'stylist-works/14.html')
 # 色は赤に決定：候補の切りかえを外す
 cut('<script>\n/* 文字色の候補', '<style>')
 cut('/* 文字色の候補。決まったら', '*{box-sizing')
@@ -114,4 +114,4 @@ r('/* ================= narrow: plain list', """@media (min-width:768px){
 r('#about p.k{margin-bottom:.4em;line-height:1}', '#about p.k{margin-bottom:2.4em;line-height:1}')
 for bad in ('--wm)', 'Anton', 'tones', 'data-name', 'data-tone'):
     assert bad not in h, bad
-open('11d-final.html', 'w', encoding='utf-8').write(h)
+open('14.html', 'w', encoding='utf-8').write(h)
